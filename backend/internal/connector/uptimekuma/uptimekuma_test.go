@@ -175,6 +175,20 @@ func TestFetchNoMonitors(t *testing.T) {
 	}
 }
 
+// TestFetchRealEmptyInstance reads the full /metrics body of a real Uptime
+// Kuma 1.23.17 with no active monitors: Node.js default metrics (histograms
+// with le labels included) and declared but empty monitor families.
+func TestFetchRealEmptyInstance(t *testing.T) {
+	c := newTestConnector(t, fixture(t, "metrics_v1_23_17_no_monitors.txt"), "uk1_test")
+	snapshot, err := c.Fetch(context.Background(), nil)
+	if err != nil {
+		t.Fatalf("Fetch: %v", err)
+	}
+	if len(snapshot.Entities) != 0 || snapshot.Metadata["uptimekuma_version"] != "1.23.17" {
+		t.Errorf("snapshot = %+v", snapshot)
+	}
+}
+
 func TestFetchRejectsOtherExporters(t *testing.T) {
 	c := newTestConnector(t, "# TYPE node_load1 gauge\nnode_load1 0.5\n", "uk1_test")
 	var malformed *connector.MalformedResponseError
