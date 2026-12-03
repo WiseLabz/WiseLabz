@@ -37,6 +37,7 @@ type Dispatcher struct {
 	store     *store.Store
 	hub       *ws.Hub
 	blobs     *blobstore.Store
+	slack     *SlackSender
 	fanoutSem chan struct{}
 	encKey    []byte // decodes per-channel signing secrets; nil disables signing
 	// inflight tracks every goroutine spawned by the Notify* entry points. Nothing in
@@ -47,8 +48,11 @@ type Dispatcher struct {
 
 // NewDispatcher creates a new notification dispatcher.
 func NewDispatcher(s *store.Store, hub *ws.Hub) *Dispatcher {
-	return &Dispatcher{store: s, hub: hub, fanoutSem: make(chan struct{}, maxConcurrentNotifications)}
+	return &Dispatcher{store: s, hub: hub, slack: defaultSlack, fanoutSem: make(chan struct{}, maxConcurrentNotifications)}
 }
+
+// SetSlackSender configures the Slack API sender before dispatch begins.
+func (d *Dispatcher) SetSlackSender(sender *SlackSender) { d.slack = sender }
 
 // Wait blocks until every in-flight goroutine spawned by the Notify* entry
 // points has finished. Graceful shutdown calls this after the scheduler has
@@ -598,6 +602,9 @@ func (d *Dispatcher) recordDelivery(ctx context.Context, notificationID, channel
 // and records the resulting delivery status under channelType.
 func (d *Dispatcher) attemptChannel(ctx context.Context, notificationID, channelType string, cfg channelCfg, title, message string, attachments ...*Attachment) {
 	sender, ok := channelSenders[channelType]
+	if channelType == "slack" {
+		sender = d.slack.sendChannel
+	}
 	if !ok {
 		d.recordDelivery(ctx, notificationID, channelType, store.DeliveryStatusFailed, "unsupported channel type")
 		return

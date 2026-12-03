@@ -211,9 +211,7 @@ func TestSlackReportUpload(t *testing.T) {
 				}
 			}))
 			defer srv.Close()
-			previous := slackAPIBase
-			slackAPIBase = srv.URL
-			defer func() { slackAPIBase = previous }()
+			slack := NewSlackSender(srv.URL)
 			cfg := channelCfg{BotToken: "xoxb-test-token", Config: map[string]any{"url": srv.URL + "/hook", "channelId": "C123"}}
 			if mode == "no_token" {
 				cfg.BotToken = ""
@@ -221,7 +219,7 @@ func TestSlackReportUpload(t *testing.T) {
 			if mode == "oversize" {
 				file = &Attachment{Data: make([]byte, slackAttachmentLimit+1)}
 			}
-			if err := sendSlackChannel(context.Background(), cfg, "", "Report", "summary", file); err != nil {
+			if err := slack.sendChannel(context.Background(), cfg, "", "Report", "summary", file); err != nil {
 				t.Fatal(err)
 			}
 			want := "/hook"
@@ -250,6 +248,7 @@ func TestSlackTestAuth(t *testing.T) {
 	connector.AllowLoopbackForTest(t)
 	for _, mode := range []string{"valid", "invalid", "none"} {
 		t.Run(mode, func(t *testing.T) {
+			t.Parallel()
 			calls := []string{}
 			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				calls = append(calls, r.URL.Path)
@@ -265,14 +264,12 @@ func TestSlackTestAuth(t *testing.T) {
 				}
 			}))
 			defer srv.Close()
-			previous := slackAPIBase
-			slackAPIBase = srv.URL
-			defer func() { slackAPIBase = previous }()
+			slack := NewSlackSender(srv.URL)
 			cfg := map[string]any{"url": srv.URL + "/hook"}
 			if mode != "none" {
 				cfg["botToken"] = "token"
 			}
-			err := SendTest(context.Background(), "slack", cfg, "")
+			err := slack.SendTest(context.Background(), "slack", cfg, "")
 			if mode == "invalid" {
 				if err == nil || !strings.Contains(err.Error(), "invalid_auth") {
 					t.Fatalf("error %v", err)
@@ -297,7 +294,6 @@ func TestAlertsAndDigestsStayTextOnly(t *testing.T) {
 	apiCalls := 0
 	api := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, _ *http.Request) { apiCalls++ }))
 	defer api.Close()
-	SetSlackAPIBaseForTest(t, api.URL)
 	var mu sync.Mutex
 	bodies := map[string][][]byte{}
 	receiver := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
@@ -331,6 +327,7 @@ func TestAlertsAndDigestsStayTextOnly(t *testing.T) {
 		t.Fatal(err)
 	}
 	d := NewDispatcher(s, nil)
+	d.SetSlackSender(NewSlackSender(api.URL))
 	d.SetEncryptionKey(base64.StdEncoding.EncodeToString(key))
 	d.NotifyAlert("", user.ID, "alert.created", "Title", "Message")
 	now := time.Now().UTC()

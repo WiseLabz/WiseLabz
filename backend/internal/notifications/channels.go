@@ -59,7 +59,7 @@ type channelSender func(ctx context.Context, cfg channelCfg, secret, title, mess
 var channelSenders = map[string]channelSender{
 	"webhook":  sendGenericWebhookChannel,
 	"discord":  sendDiscordChannel,
-	"slack":    sendSlackChannel,
+	"slack":    defaultSlack.sendChannel,
 	"ntfy":     sendNtfyChannel,
 	"telegram": sendTelegramChannel,
 	"smtp":     sendSMTPChannel,
@@ -143,10 +143,20 @@ func sendDiscordChannel(ctx context.Context, cfg channelCfg, secret, title, mess
 	return doFileHTTPRequest(ctx, rawURL, headers, body.Bytes())
 }
 
-// slackAPIBase is overridden by local API tests.
-var slackAPIBase = "https://slack.com/api"
+// SlackSender sends Slack notifications using the specified Slack API endpoint.
+type SlackSender struct{ base string }
 
-func sendSlackChannel(ctx context.Context, cfg channelCfg, secret, title, message string, attachments ...*Attachment) error {
+// NewSlackSender creates a sender for a Slack API endpoint.
+func NewSlackSender(base string) *SlackSender {
+	if base == "" {
+		base = "https://slack.com/api"
+	}
+	return &SlackSender{base: base}
+}
+
+var defaultSlack = NewSlackSender("")
+
+func (s *SlackSender) sendChannel(ctx context.Context, cfg channelCfg, secret, title, message string, attachments ...*Attachment) error {
 	rawURL, _ := cfg.Config["url"].(string)
 	if rawURL == "" {
 		return errors.New("slack url not configured")
@@ -156,7 +166,7 @@ func sendSlackChannel(ctx context.Context, cfg channelCfg, secret, title, messag
 		channelID, _ := cfg.Config["channelId"].(string)
 		if cfg.BotToken == "" || channelID == "" {
 			message += "\n\nLab Book omitted: Slack file upload needs a bot token and channel ID."
-		} else if err := uploadSlackFile(ctx, cfg.BotToken, channelID, title, message, attachment); err != nil {
+		} else if err := s.uploadFile(ctx, cfg.BotToken, channelID, title, message, attachment); err != nil {
 			slog.Warn("Slack file upload failed; sending report text", "error", err)
 			message += "\n\nLab Book omitted: Slack upload failed."
 		} else {
@@ -200,9 +210,9 @@ var errSlackNoAnswer = errors.New("outcome unknown")
 // maxSlackResponseBytes leaves room for the content preview files.info returns for text files.
 const maxSlackResponseBytes = 1 << 20
 
-func slackAPI(ctx context.Context, token, method string, form url.Values) (slackResponse, error) {
+func (s *SlackSender) api(ctx context.Context, token, method string, form url.Values) (slackResponse, error) {
 	var result slackResponse
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, strings.TrimRight(slackAPIBase, "/")+"/"+method, strings.NewReader(form.Encode()))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, strings.TrimRight(s.base, "/")+"/"+method, strings.NewReader(form.Encode()))
 	if err != nil {
 		return result, errors.New("slack: invalid API request")
 	}
@@ -234,8 +244,8 @@ func slackAPI(ctx context.Context, token, method string, form url.Values) (slack
 
 // uploadSlackFile returns an error only when the file was not shared, so the caller can
 // fall back to text without posting the report twice.
-func uploadSlackFile(ctx context.Context, token, channelID, title, message string, attachment *Attachment) error {
-	result, err := slackAPI(ctx, token, "files.getUploadURLExternal", url.Values{
+func (s *SlackSender) uploadFile(ctx context.Context, token, channelID, title, message string, attachment *Attachment) error {
+	result, err := s.api(ctx, token, "files.getUploadURLExternal", url.Values{
 		"filename": {attachment.Filename}, "length": {strconv.Itoa(len(attachment.Data))},
 	})
 	if err != nil {
@@ -251,7 +261,7 @@ func uploadSlackFile(ctx context.Context, token, channelID, title, message strin
 	if err != nil {
 		return fmt.Errorf("slack: encode files: %w", err)
 	}
-	_, err = slackAPI(ctx, token, "files.completeUploadExternal", url.Values{
+	_, err = s.api(ctx, token, "files.completeUploadExternal", url.Values{
 		"files": {string(files)}, "channel_id": {channelID}, "initial_comment": {fmt.Sprintf("*%s*\n%s", title, message)},
 	})
 	if !errors.Is(err, errSlackNoAnswer) {
@@ -259,7 +269,7 @@ func uploadSlackFile(ctx context.Context, token, channelID, title, message strin
 	}
 	// Completion posts the message, so check before reporting failure. files.info needs the
 	// files:read scope, which bots set up before it was requested may lack. Checked once: a share landing later can still duplicate.
-	info, checkErr := slackAPI(ctx, token, "files.info", url.Values{"file": {result.FileID}})
+	info, checkErr := s.api(ctx, token, "files.info", url.Values{"file": {result.FileID}})
 	if checkErr != nil {
 		slog.Warn("Slack file share unconfirmed; counting report as sent", "error", err, "check_error", checkErr)
 		return nil
@@ -544,6 +554,11 @@ const testSendTimeout = 15 * time.Second
 // stored config and decrypted secret. in_app has no external sender and always succeeds. The
 // returned error comes from the sender, which never embeds URLs or secrets.
 func SendTest(ctx context.Context, channelType string, config map[string]any, secret string) error {
+	return defaultSlack.SendTest(ctx, channelType, config, secret)
+}
+
+// SendTest delivers a test notification using this sender for Slack API requests.
+func (s *SlackSender) SendTest(ctx context.Context, channelType string, config map[string]any, secret string) error {
 	if channelType == "in_app" {
 		return nil
 	}
@@ -558,7 +573,7 @@ func SendTest(ctx context.Context, channelType string, config map[string]any, se
 		return err
 	}
 	if token, _ := config["botToken"].(string); channelType == "slack" && token != "" {
-		_, err := slackAPI(ctx, token, "auth.test", url.Values{})
+		_, err := s.api(ctx, token, "auth.test", url.Values{})
 		return err
 	}
 	return nil
@@ -609,15 +624,4 @@ func mimeBase64(data []byte) string {
 	b.WriteString(encoded)
 	b.WriteString("\r\n")
 	return b.String()
-}
-
-// SetSlackAPIBaseForTest points Slack requests at a fake API until the test ends.
-func SetSlackAPIBaseForTest(t interface {
-	Helper()
-	Cleanup(func())
-}, base string) {
-	t.Helper()
-	previous := slackAPIBase
-	slackAPIBase = base
-	t.Cleanup(func() { slackAPIBase = previous })
 }
