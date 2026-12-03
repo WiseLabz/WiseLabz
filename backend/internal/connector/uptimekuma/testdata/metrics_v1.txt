@@ -1,0 +1,38 @@
+# HELP process_cpu_user_seconds_total Total user CPU time spent in seconds.
+# TYPE process_cpu_user_seconds_total counter
+process_cpu_user_seconds_total 12.34
+
+# HELP nodejs_version_info Node.js version info.
+# TYPE nodejs_version_info gauge
+nodejs_version_info{version="v18.20.4",major="18",minor="20",patch="4"} 1
+
+# HELP monitor_cert_days_remaining The number of days remaining until the certificate expires
+# TYPE monitor_cert_days_remaining gauge
+monitor_cert_days_remaining{monitor_name="Wiki",monitor_type="http",monitor_url="https://wiki.example.lan/",monitor_hostname="null",monitor_port="null"} 42
+monitor_cert_days_remaining{monitor_name="Wiki keyword",monitor_type="keyword",monitor_url="https://wiki.example.lan/login",monitor_hostname="null",monitor_port="null"} 42
+monitor_cert_days_remaining{monitor_name="Old cert",monitor_type="http",monitor_url="https://legacy.example.lan:8443",monitor_hostname="null",monitor_port="null"} -3
+
+# HELP monitor_cert_is_valid Is the certificate still valid? (1 = Yes, 0= No)
+# TYPE monitor_cert_is_valid gauge
+monitor_cert_is_valid{monitor_name="Wiki",monitor_type="http",monitor_url="https://wiki.example.lan/",monitor_hostname="null",monitor_port="null"} 1
+monitor_cert_is_valid{monitor_name="Wiki keyword",monitor_type="keyword",monitor_url="https://wiki.example.lan/login",monitor_hostname="null",monitor_port="null"} 1
+monitor_cert_is_valid{monitor_name="Old cert",monitor_type="http",monitor_url="https://legacy.example.lan:8443",monitor_hostname="null",monitor_port="null"} 0
+
+# HELP monitor_response_time Monitor Response Time (ms)
+# TYPE monitor_response_time gauge
+monitor_response_time{monitor_name="Wiki",monitor_type="http",monitor_url="https://wiki.example.lan/",monitor_hostname="null",monitor_port="null"} 87
+
+# HELP monitor_status Monitor Status (1 = UP, 0= DOWN, 2= PENDING, 3= MAINTENANCE)
+# TYPE monitor_status gauge
+monitor_status{monitor_name="Wiki",monitor_type="http",monitor_url="https://wiki.example.lan/",monitor_hostname="null",monitor_port="null"} 1
+monitor_status{monitor_name="Wiki keyword",monitor_type="keyword",monitor_url="https://wiki.example.lan/login",monitor_hostname="null",monitor_port="null"} 1
+monitor_status{monitor_name="Old cert",monitor_type="http",monitor_url="https://legacy.example.lan:8443",monitor_hostname="null",monitor_port="null"} 0
+monitor_status{monitor_name="NAS ping",monitor_type="ping",monitor_url="https://",monitor_hostname="192.0.2.10",monitor_port="null"} 1
+monitor_status{monitor_name="DB \"primary\" port",monitor_type="port",monitor_url="https://",monitor_hostname="DB.example.lan",monitor_port="5432"} 2
+monitor_status{monitor_name="Router",monitor_type="ping",monitor_url="https://",monitor_hostname="2001:db8::1",monitor_port="null"} 3
+monitor_status{monitor_name="Backups",monitor_type="push",monitor_url="https://",monitor_hostname="null",monitor_port="null"} 0
+monitor_status{monitor_name="Backups",monitor_type="push",monitor_url="https://",monitor_hostname="null",monitor_port="9"} 1
+
+# HELP app_version The service version
+# TYPE app_version gauge
+app_version{version="1.23.16",major="1",minor="23",patch="16"} 1

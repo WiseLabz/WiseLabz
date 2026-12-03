@@ -7,6 +7,7 @@ import (
 	"math"
 	"reflect"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -22,6 +23,15 @@ const (
 const (
 	ModeRequires = "requires"
 	ModeForbids  = "forbids"
+)
+
+// AnyConnectorType and AnyEntityKind make a related clause match an entity of
+// any kind from any connector type other than the rule's own. Such a clause
+// has no conditions and joins only on typed fields (JoinFields), because
+// attribute names mean different things in different connector types.
+const (
+	AnyConnectorType = "*"
+	AnyEntityKind    = "*"
 )
 
 // AttributeFieldPrefix marks a join field that names a catalog attribute
@@ -228,6 +238,13 @@ func Validate(rule Rule, catalog Catalog) error {
 				"related[%d].mode must be 'requires' or 'forbids', got %q", i, clause.Mode)
 		}
 
+		if clause.ConnectorType == AnyConnectorType {
+			if err := validateAnyClause(i, clause, sourceAttributes); err != nil {
+				return err
+			}
+			continue
+		}
+
 		// Validate connector type
 		relatedKinds, ok := catalog[clause.ConnectorType]
 		if !ok {
@@ -266,6 +283,31 @@ func Validate(rule Rule, catalog Catalog) error {
 		}
 	}
 
+	return nil
+}
+
+// validateAnyClause checks a related clause that targets AnyConnectorType.
+func validateAnyClause(i int, clause RelatedClause, sourceAttributes []AttributeSpec) error {
+	if clause.EntityKind != AnyEntityKind {
+		path := fmt.Sprintf("related[%d].entityKind", i)
+		return invalidField(path, fmt.Sprintf("must be %q when the connector type is %q", AnyEntityKind, AnyConnectorType),
+			"related[%d].entityKind must be %q for any connector type, got %q", i, AnyEntityKind, clause.EntityKind)
+	}
+	if len(clause.Conditions) > 0 {
+		path := fmt.Sprintf("related[%d].conditions", i)
+		return invalidField(path, "must be empty when the clause matches any connector type",
+			"related[%d] matches any connector type and cannot have conditions", i)
+	}
+	if !validJoinField(clause.Join.SourceField, sourceAttributes) {
+		path := fmt.Sprintf("related[%d].join.sourceField", i)
+		return invalidField(path, "is not a valid field for the source entity kind",
+			"invalid source field %q in related[%d].join", clause.Join.SourceField, i)
+	}
+	if !slices.Contains(JoinFields, clause.Join.RelatedField) {
+		path := fmt.Sprintf("related[%d].join.relatedField", i)
+		return invalidField(path, "must be a typed field (external_id, name, ip, hostname or mac) when the clause matches any connector type",
+			"invalid related field %q in related[%d].join for any connector type", clause.Join.RelatedField, i)
+	}
 	return nil
 }
 
@@ -364,6 +406,16 @@ func fieldValue(e Entity, field string) (string, bool) {
 	return s, true
 }
 
+// hasOtherType reports whether related holds any connector type other than own.
+func hasOtherType(related RelatedEntities, own string) bool {
+	for connectorType := range related {
+		if connectorType != own {
+			return true
+		}
+	}
+	return false
+}
+
 // validJoinField checks whether a field (either a typed field from JoinFields or
 // AttributeFieldPrefix+attributeName) is valid for the given entity's attribute catalog.
 func validJoinField(field string, attributes []AttributeSpec) bool {
@@ -388,7 +440,9 @@ func validJoinField(field string, attributes []AttributeSpec) bool {
 // conditions select source entities; a selected entity is returned when any
 // requires clause finds no related entity or any forbids clause finds one.
 // skipped is true, and matches nil, when a clause's connector type is absent
-// from related. A rule without clauses returns exactly Evaluate's result.
+// from related, or for an AnyConnectorType clause, when related holds no
+// connector type other than the rule's own. A rule without clauses returns
+// exactly Evaluate's result.
 func EvaluateWithRelated(rule Rule, snapshot Snapshot, related RelatedEntities) (matches []Entity, skipped bool) {
 	return (Evaluator{}).EvaluateWithRelated(rule, snapshot, related)
 }
@@ -401,7 +455,14 @@ func (e Evaluator) EvaluateWithRelated(rule Rule, snapshot Snapshot, related Rel
 	}
 
 	// Check if any clause refers to a missing connector type; if so, skip the rule.
+	// An any-connector clause is missing only when no other connector type is present.
 	for _, clause := range rule.Related {
+		if clause.ConnectorType == AnyConnectorType {
+			if !hasOtherType(related, rule.ConnectorType) {
+				return nil, true
+			}
+			continue
+		}
 		if _, ok := related[clause.ConnectorType]; !ok {
 			return nil, true
 		}
@@ -415,6 +476,20 @@ func (e Evaluator) EvaluateWithRelated(rule Rule, snapshot Snapshot, related Rel
 	clauseMaps := make([]map[string]bool, len(rule.Related))
 	for i, clause := range rule.Related {
 		candidateMap := make(map[string]bool)
+		if clause.ConnectorType == AnyConnectorType {
+			for connectorType, entities := range related {
+				if connectorType == rule.ConnectorType {
+					continue
+				}
+				for _, relEntity := range entities {
+					if joinVal, ok := fieldValue(relEntity, clause.Join.RelatedField); ok {
+						candidateMap[strings.ToLower(joinVal)] = true
+					}
+				}
+			}
+			clauseMaps[i] = candidateMap
+			continue
+		}
 		for _, relEntity := range related[clause.ConnectorType] {
 			if relEntity.Kind != clause.EntityKind || !matchesAll(relEntity, clause.Conditions, now) {
 				continue

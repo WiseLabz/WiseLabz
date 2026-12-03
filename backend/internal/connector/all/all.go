@@ -26,4 +26,5 @@ import (
 	_ "github.com/WiseLabz/wiselabz/internal/connector/traefik"        // register Traefik connector
 	_ "github.com/WiseLabz/wiselabz/internal/connector/truenas"        // register TrueNAS connector
 	_ "github.com/WiseLabz/wiselabz/internal/connector/unifi"          // register UniFi connector
+	_ "github.com/WiseLabz/wiselabz/internal/connector/uptimekuma"     // register Uptime Kuma connector
 )

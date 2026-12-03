@@ -256,8 +256,8 @@ func TestCertificateExpiryPack(t *testing.T) {
 	if pack.Name != "Certificate expiry" {
 		t.Errorf("pack name = %q, want 'Certificate expiry'", pack.Name)
 	}
-	if len(pack.Rules) != 6 {
-		t.Fatalf("len(pack.Rules) = %d, want 6", len(pack.Rules))
+	if len(pack.Rules) != 9 {
+		t.Fatalf("len(pack.Rules) = %d, want 9", len(pack.Rules))
 	}
 
 	// Verify rule names are unique and non-empty
@@ -278,7 +278,7 @@ func TestCertificateExpiryPack(t *testing.T) {
 		}
 	}
 
-	sources := []string{"npm", "tlsprobe"}
+	sources := []string{"npm", "tlsprobe", "uptimekuma"}
 	now := time.Date(2026, 6, 1, 12, 0, 0, 0, time.UTC)
 	evaluator := Evaluator{Now: func() time.Time { return now }}
 

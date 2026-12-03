@@ -30,6 +30,7 @@ func TestAllConnectorImplementationsRegister(t *testing.T) {
 		{typ: "traefik", category: "networking"},
 		{typ: "truenas", category: "virtualization"},
 		{typ: "unifi", category: "networking"},
+		{typ: "uptimekuma", category: "monitoring"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.typ, func(t *testing.T) {
@@ -74,6 +75,7 @@ func TestConnectorFailureContract(t *testing.T) {
 		{"traefik", map[string]any{"auth_mode": "none"}, false},
 		{"truenas", map[string]any{"api_key": "bad"}, false},
 		{"unifi", map[string]any{"auth_mode": "api_key", "api_key": "bad", "controller_type": "unifi_os"}, false},
+		{"uptimekuma", map[string]any{"api_key": "bad"}, false},
 	}
 	covered := map[string]bool{"cloudflare": true, "docker": true, "tlsprobe": true} // suites in their packages need access to private client fields; tlsprobe has no HTTP endpoint
 	for _, tt := range tests {

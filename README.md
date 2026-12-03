@@ -117,6 +117,7 @@ connectors against their type's fields) and `server config print
 | TrueNAS            | Built-in             |
 | DNS Resolver       | Built-in             |
 | [TLS Probe](docs/connectors/TLS_PROBE.md) | Built-in |
+| [Uptime Kuma](docs/connectors/UPTIME_KUMA.md) | Built-in |
 | Custom HTTP API    | Built-in             |
 | Everything else    | Community connectors |
 

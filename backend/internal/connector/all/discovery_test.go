@@ -26,6 +26,7 @@ var discoverable = map[string][]int{
 	"opnsense":       {80, 443},
 	"truenas":        {80, 443},
 	"pihole":         {80, 443},
+	"uptimekuma":     {3001},
 }
 
 func TestDiscoverableTypesAndPorts(t *testing.T) {
@@ -42,7 +43,7 @@ func TestDiscoverableTypesAndPorts(t *testing.T) {
 		t.Errorf("discoverable types and ports = %v, want %v", got, discoverable)
 	}
 
-	wantPorts := []int{80, 81, 443, 2019, 2375, 3000, 8006, 8007, 8080, 8123, 8443, 9443}
+	wantPorts := []int{80, 81, 443, 2019, 2375, 3000, 3001, 8006, 8007, 8080, 8123, 8443, 9443}
 	if ports := connector.DiscoveryPorts(); !reflect.DeepEqual(ports, wantPorts) {
 		t.Errorf("DiscoveryPorts() = %v, want %v", ports, wantPorts)
 	}

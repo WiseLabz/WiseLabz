@@ -1,6 +1,6 @@
 id: certificate-expiry
 name: Certificate expiry
-description: Tracks TLS certificate expiration for Nginx Proxy Manager and TLS probe targets across warning and critical bands.
+description: Tracks TLS certificate expiration for Nginx Proxy Manager, TLS probe targets and Uptime Kuma HTTPS monitors across warning and critical bands.
 rules:
   - name: NPM certificate expires within 30 days
     connectorType: npm
@@ -43,6 +43,29 @@ rules:
       - {attribute: not_after, op: days_left_gt, value: 1}
   - name: TLS probe certificate expired or expires within 1 day
     connectorType: tlsprobe
+    entityKind: certificate
+    severity: critical
+    title: Certificate expired or expires within 1 day
+    conditions:
+      - {attribute: not_after, op: days_left_lt, value: 2}
+  - name: Uptime Kuma certificate expires within 30 days
+    connectorType: uptimekuma
+    entityKind: certificate
+    severity: info
+    title: Certificate expires within 30 days
+    conditions:
+      - {attribute: not_after, op: days_left_lt, value: 31}
+      - {attribute: not_after, op: days_left_gt, value: 7}
+  - name: Uptime Kuma certificate expires within 7 days
+    connectorType: uptimekuma
+    entityKind: certificate
+    severity: warning
+    title: Certificate expires within 7 days
+    conditions:
+      - {attribute: not_after, op: days_left_lt, value: 8}
+      - {attribute: not_after, op: days_left_gt, value: 1}
+  - name: Uptime Kuma certificate expired or expires within 1 day
+    connectorType: uptimekuma
     entityKind: certificate
     severity: critical
     title: Certificate expired or expires within 1 day

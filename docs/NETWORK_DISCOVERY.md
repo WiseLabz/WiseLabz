@@ -59,7 +59,7 @@ For every admitted address from the ranges, known hosts or network answers, a sc
 2. For each port that accepts the connection, sends one unauthenticated GET for each
    product listed for that port, with a 2 s timeout.
 
-Ports: 80, 81, 443, 2019, 2375, 3000, 8006, 8007, 8080, 8123, 8443, 9443.
+Ports: 80, 81, 443, 2019, 2375, 3000, 3001, 8006, 8007, 8080, 8123, 8443, 9443.
 
 The requests follow these rules:
 
@@ -95,6 +95,7 @@ networks you own or administer. You are responsible for the range you scan.
 | Traefik (`traefik`) | 8080 http | GET /api/version | JSON with `Version`, `Codename`, `startDate` |
 | Docker (`docker`) | 2375 http | GET /version | `Server: Docker/...` header, or JSON `ApiVersion` plus an `Engine` component |
 | Caddy (`caddy`) | 2019 http | GET /config/ | `Etag` header starting `"/config/ ` (Caddy admin API) |
+| Uptime Kuma (`uptimekuma`) | 3001 http | GET /api/entry-page | JSON `type` is `entryPage` with an `entryPage` field |
 | Nginx Proxy Manager (`npm`) | 81 http | GET /api/ | JSON `status` OK with numeric `version.major`, `minor` and `revision` (the `setup` flag exists only from 2.13) |
 | pfSense (`pfsense`) | 443 https, then 80 http | GET / | login page has `<body id="login"`, `/css/login.css` and a `usernamefld` field |
 | OPNsense (`opnsense`) | 443 https, then 80 http | GET / | login page title ends `\| OPNsense` and has a `usernamefld` field |

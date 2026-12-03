@@ -6001,8 +6001,8 @@ components:
       required: [mode, connectorType, entityKind, join]
       properties:
         mode: { type: string, enum: [requires, forbids] }
-        connectorType: { type: string }
-        entityKind: { type: string }
+        connectorType: { type: string, description: "Connector type to join against, or '*' for any connector type other than the rule's own. A '*' clause takes entityKind '*', has no conditions, and joins only on a typed field (external_id, name, ip, hostname, mac) as its relatedField." }
+        entityKind: { type: string, description: "Entity kind to join against; '*' when connectorType is '*'." }
         join: { $ref: '#/components/schemas/ComplianceJoin' }
         conditions: { type: array, items: { $ref: '#/components/schemas/ComplianceCondition' } }
     ComplianceRuleInput:
