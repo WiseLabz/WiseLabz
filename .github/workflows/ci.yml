@@ -195,17 +195,8 @@ jobs:
         run: go vet ./...
         working-directory: backend
 
-      # Temporary (#702): staticcheck v0.8.1 pins an x/tools that cannot read
-      # go1.27.2 export data. Build it from an isolated module that raises only
-      # x/tools; the tools module is not in go.work, so backend/go.mod is
-      # untouched. Back to the plain `go run honnef.co/go/tools/cmd/staticcheck@<tag>`
-      # form once staticcheck tags a release that supports go1.27.2.
-      - name: Build staticcheck
-        run: GOWORK=off go build -o "$RUNNER_TEMP/staticcheck" honnef.co/go/tools/cmd/staticcheck
-        working-directory: backend/tools/staticcheck
-
       - name: Run staticcheck
-        run: '"$RUNNER_TEMP/staticcheck" ./...'
+        run: go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
         working-directory: backend
 
       - name: Save Go cache
