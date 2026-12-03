@@ -645,7 +645,7 @@ export function TopologyPage() {
               <ReactFlow
                 nodes={nodes}
                 edges={edges}
-                colorMode="dark"
+                className="dark"
                 style={reactFlowTheme}
                 nodeTypes={nodeTypes}
                 edgeTypes={edgeTypes}
