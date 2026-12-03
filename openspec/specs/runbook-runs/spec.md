@@ -127,7 +127,7 @@ Before executing each step that references a connector, the system SHALL verify 
 - **THEN** that later step SHALL become `failed` with a permission reason, the connector SHALL NOT be mutated and the run SHALL become `failed`.
 
 ### Requirement: Orphaned connectors
-A step that targets an orphaned connector is refused when the step executes, not when the run starts or during authoring. When executed, it fails with status 409 and message "This connector was removed from config.yaml. Delete it or release it to the UI first.", sends nothing to the connector, and writes no audit entry or failure alert.
+A step that targets an orphaned connector SHALL be refused when the step executes, not when the run starts or during authoring. When executed, it SHALL fail with status 409 and message "This connector was removed from config.yaml. Delete it or release it to the UI first.", SHALL send nothing to the connector, and SHALL write no audit entry or failure alert.
 
 #### Scenario: Lifecycle step on an orphaned connector fails at execution
 - **WHEN** a run executes a `lifecycle` step targeting an orphaned connector

@@ -1,5 +1,8 @@
 # Entity identities Specification
 
+## Purpose
+Give each object that connectors observe (a VM, a container, a host) one persisted identity that is independent of any connector and stable across syncs. Strong matches from different connectors share that identity, so topology, findings, search and entity pages can refer to the object rather than to one connector's view of it.
+
 ## Requirements
 
 ### Requirement: Persisted connector-independent identities
@@ -46,11 +49,43 @@ The system SHALL retain the oldest existing identity ID when memberships merge a
 ### Requirement: Sync-time and startup reconciliation
 The system SHALL rebuild identities after a successful connector sync and SHALL backfill identities for existing snapshots when a server instance acquires leadership. An unreadable snapshot SHALL NOT erase the last known-good memberships.
 
+#### Scenario: Successful sync
+- **WHEN** a connector sync succeeds
+- **THEN** the system SHALL rebuild identities from the new snapshot.
+
+#### Scenario: Leadership acquired
+- **WHEN** a server instance acquires leadership and connectors already have snapshots
+- **THEN** it SHALL backfill identities for those snapshots.
+
+#### Scenario: Unreadable snapshot
+- **WHEN** a connector's latest snapshot cannot be read during reconciliation
+- **THEN** that connector's last known-good memberships SHALL be kept.
+
 ### Requirement: Entity-bound findings and search
 Entity-specific compliance findings SHALL persist the entity kind and connector-local ref they describe. Entity search hits SHALL include the persisted identity UUID for their member.
 
+#### Scenario: Finding on an entity
+- **WHEN** a compliance rule produces a finding for one entity
+- **THEN** the finding SHALL store that entity's kind and connector-local ref.
+
+#### Scenario: Search hit
+- **WHEN** an entity search returns a hit for a member
+- **THEN** the hit SHALL include that member's persisted identity UUID.
+
 ### Requirement: One notification per rule per connector
 Entity-specific compliance findings SHALL notify at most once per rule and connector at a given severity. A new or returning entity on a rule that already notified at that severity or higher SHALL NOT notify; a severity escalation SHALL notify exactly once; and a rule whose open findings on a connector have all resolved SHALL notify once when it fires again.
+
+#### Scenario: Second entity at the same severity
+- **WHEN** a rule has already notified for a connector at warning and a new entity on that connector violates it at warning
+- **THEN** no notification SHALL be sent.
+
+#### Scenario: Escalation
+- **WHEN** a rule that notified at warning on a connector produces a critical finding there
+- **THEN** exactly one notification SHALL be sent.
+
+#### Scenario: Rule fires again after resolving
+- **WHEN** all open findings of a rule on a connector have resolved and the rule then fires again
+- **THEN** one notification SHALL be sent.
 
 ### Requirement: Grant-filtered entity detail
 The system SHALL expose `GET /api/entities/{id}` and a web detail page for visible persisted identities. The endpoint SHALL follow flattened merge redirects and return the same 404 response for missing or invisible identities unless the redirect target is itself visible. A caller SHALL be able to view at least one member connector; API-key connector restrictions SHALL be applied. Members, topology links, history, findings, and runbooks SHALL include only data from granted connectors. The displayed kind, name, and gone state SHALL be derived from visible members.
