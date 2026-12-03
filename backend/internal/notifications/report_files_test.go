@@ -102,7 +102,8 @@ func TestDiscordFileSignature(t *testing.T) {
 
 func TestSlackReportUpload(t *testing.T) {
 	connector.AllowLoopbackForTest(t)
-	for _, mode := range []string{"success", "no_token", "oversize", "get_rejected", "error_echoes_token", "empty_upload_url", "upload_rejected", "complete_rejected"} {
+	for _, mode := range []string{"success", "no_token", "oversize", "get_rejected", "error_echoes_token", "empty_upload_url", "upload_rejected", "complete_rejected",
+		"complete_rate_limited", "lost_shared", "5xx_shared", "bad_body_shared", "lost_not_shared", "lost_unconfirmed"} {
 		t.Run(mode, func(t *testing.T) {
 			calls := []string{}
 			file := &Attachment{Filename: "book.html", ContentType: "text/html", Data: []byte("<html>book</html>")}
@@ -179,7 +180,32 @@ func TestSlackReportUpload(t *testing.T) {
 						_, _ = fmt.Fprint(w, `{"ok":false,"error":"not_in_channel"}`)
 						return
 					}
-					_, _ = fmt.Fprint(w, `{"ok":true}`)
+					switch mode {
+					case "complete_rate_limited":
+						w.WriteHeader(http.StatusTooManyRequests)
+					case "lost_shared", "lost_not_shared", "lost_unconfirmed":
+						panic(http.ErrAbortHandler) // drop the connection without a response
+					case "5xx_shared":
+						w.WriteHeader(http.StatusBadGateway)
+					case "bad_body_shared":
+						_, _ = fmt.Fprint(w, `<html>`)
+					default:
+						_, _ = fmt.Fprint(w, `{"ok":true}`)
+					}
+				case "/files.info":
+					if r.Form.Get("file") != "F123" {
+						t.Errorf("wrong file %v", r.Form)
+					}
+					switch mode {
+					case "lost_unconfirmed":
+						_, _ = fmt.Fprint(w, `{"ok":false,"error":"missing_scope"}`)
+					case "lost_not_shared":
+						_, _ = fmt.Fprint(w, `{"ok":true,"file":{"shares":{},"channels":["C999"]}}`)
+					case "5xx_shared":
+						_, _ = fmt.Fprint(w, `{"ok":true,"file":{"groups":["C123"]}}`)
+					default:
+						_, _ = fmt.Fprint(w, `{"ok":true,"file":{"shares":{"public":{"C123":[{"ts":"1.0"}]}}}}`)
+					}
 				default:
 					t.Errorf("unexpected path %s", r.URL.Path)
 				}
@@ -206,8 +232,12 @@ func TestSlackReportUpload(t *testing.T) {
 				want = "/files.getUploadURLExternal,/hook"
 			case "upload_rejected":
 				want = "/files.getUploadURLExternal,/upload,/hook"
-			case "complete_rejected":
+			case "complete_rejected", "complete_rate_limited":
 				want = "/files.getUploadURLExternal,/upload,/files.completeUploadExternal,/hook"
+			case "lost_shared", "5xx_shared", "bad_body_shared", "lost_unconfirmed":
+				want = "/files.getUploadURLExternal,/upload,/files.completeUploadExternal,/files.info"
+			case "lost_not_shared":
+				want = "/files.getUploadURLExternal,/upload,/files.completeUploadExternal,/files.info,/hook"
 			}
 			if strings.Join(calls, ",") != want {
 				t.Errorf("calls %v want %s", calls, want)

@@ -18,6 +18,7 @@ import (
 	"net/smtp"
 	"net/url"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"sync/atomic"
@@ -169,11 +170,35 @@ func sendSlackChannel(ctx context.Context, cfg channelCfg, secret, title, messag
 var slackErrorCode = regexp.MustCompile(`^[a-z_]+$`)
 
 type slackResponse struct {
-	OK        bool   `json:"ok"`
-	Error     string `json:"error"`
-	UploadURL string `json:"upload_url"`
-	FileID    string `json:"file_id"`
+	OK        bool      `json:"ok"`
+	Error     string    `json:"error"`
+	UploadURL string    `json:"upload_url"`
+	FileID    string    `json:"file_id"`
+	File      slackFile `json:"file"`
 }
+
+// slackFile lists where a files.info file has been shared.
+type slackFile struct {
+	Channels []string                              `json:"channels"`
+	Groups   []string                              `json:"groups"`
+	IMs      []string                              `json:"ims"`
+	Shares   map[string]map[string]json.RawMessage `json:"shares"`
+}
+
+func (f slackFile) sharedIn(channelID string) bool {
+	for _, byChannel := range f.Shares {
+		if _, ok := byChannel[channelID]; ok {
+			return true
+		}
+	}
+	return slices.Contains(f.Channels, channelID) || slices.Contains(f.Groups, channelID) || slices.Contains(f.IMs, channelID)
+}
+
+// errSlackNoAnswer marks a call whose outcome is unknown: Slack may have processed it.
+var errSlackNoAnswer = errors.New("outcome unknown")
+
+// maxSlackResponseBytes leaves room for the content preview files.info returns for text files.
+const maxSlackResponseBytes = 1 << 20
 
 func slackAPI(ctx context.Context, token, method string, form url.Values) (slackResponse, error) {
 	var result slackResponse
@@ -185,14 +210,17 @@ func slackAPI(ctx context.Context, token, method string, form url.Values) (slack
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	resp, err := webhookClient.Do(req)
 	if err != nil {
-		return result, errors.New("slack: API request failed")
+		return result, fmt.Errorf("slack: API request failed: %w", errSlackNoAnswer)
 	}
 	defer resp.Body.Close() //nolint:errcheck
+	if resp.StatusCode >= 500 {
+		return result, fmt.Errorf("slack: API returned status %d: %w", resp.StatusCode, errSlackNoAnswer)
+	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		return result, fmt.Errorf("slack: API returned status %d", resp.StatusCode)
 	}
-	if err := json.NewDecoder(io.LimitReader(resp.Body, maxWebhookResponseBytes)).Decode(&result); err != nil {
-		return result, errors.New("slack: invalid API response")
+	if err := json.NewDecoder(io.LimitReader(resp.Body, maxSlackResponseBytes)).Decode(&result); err != nil {
+		return result, fmt.Errorf("slack: invalid API response: %w", errSlackNoAnswer)
 	}
 	if !result.OK {
 		code := "request_failed"
@@ -204,6 +232,8 @@ func slackAPI(ctx context.Context, token, method string, form url.Values) (slack
 	return result, nil
 }
 
+// uploadSlackFile returns an error only when the file was not shared, so the caller can
+// fall back to text without posting the report twice.
 func uploadSlackFile(ctx context.Context, token, channelID, title, message string, attachment *Attachment) error {
 	result, err := slackAPI(ctx, token, "files.getUploadURLExternal", url.Values{
 		"filename": {attachment.Filename}, "length": {strconv.Itoa(len(attachment.Data))},
@@ -224,7 +254,20 @@ func uploadSlackFile(ctx context.Context, token, channelID, title, message strin
 	_, err = slackAPI(ctx, token, "files.completeUploadExternal", url.Values{
 		"files": {string(files)}, "channel_id": {channelID}, "initial_comment": {fmt.Sprintf("*%s*\n%s", title, message)},
 	})
-	return err
+	if !errors.Is(err, errSlackNoAnswer) {
+		return err
+	}
+	// Completion posts the message, so check before reporting failure. files.info needs the
+	// files:read scope, which bots set up before it was requested may lack. Checked once: a share landing later can still duplicate.
+	info, checkErr := slackAPI(ctx, token, "files.info", url.Values{"file": {result.FileID}})
+	if checkErr != nil {
+		slog.Warn("Slack file share unconfirmed; counting report as sent", "error", err, "check_error", checkErr)
+		return nil
+	}
+	if !info.File.sharedIn(channelID) {
+		return err
+	}
+	return nil
 }
 
 // sendNtfyChannel POSTs the message body to <server>/<topic> using ntfy's publish-by-HTTP API

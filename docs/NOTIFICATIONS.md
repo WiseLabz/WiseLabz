@@ -108,12 +108,13 @@ for attachment in payload.get("attachments", []):
 
 The signing secret is submitted as `config.secret`; reads return only `secretSet`. To deliver a
 Lab Book to Slack, configure the Slack incoming webhook plus a bot token with the `files:write`
-scope and the destination `channelId`. Invite the bot to that channel. `botToken` is also
+and `files:read` scopes and the destination `channelId`. Invite the bot to that channel. `botToken` is also
 write-only and encrypted at rest; reads expose only `botTokenSet`. Both token and channel ID
 must be present together. Slack tests send a webhook test message and call Slack `auth.test` when
 a bot token is set. On successful report upload, Slack posts one message with the file and report
 summary; the incoming webhook is not used for that delivery. An upload error falls back to
-webhook text with an omission note.
+webhook text with an omission note, except when Slack may already have posted the file; see
+[REPORTS.md](REPORTS.md) for that check, which uses `files:read`.
 
 The fixed raw-file limits across report channels are 8 MiB for Discord, 10 MiB for SMTP,
 10 MiB for generic webhooks, and 50 MiB for Slack. When a report delivery fails, its Lab Book
