@@ -91,6 +91,9 @@ func (d *Dispatcher) retryChannel(ctx context.Context, notif *store.Notification
 		return errors.New(channelType + " channel disabled or removed")
 	}
 	sender, ok := channelSenders[channelType]
+	if channelType == "slack" {
+		sender = d.slack.sendChannel
+	}
 	if !ok {
 		return errors.New("unsupported channel type: " + channelType)
 	}

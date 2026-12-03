@@ -12,7 +12,6 @@ import (
 	"github.com/WiseLabz/wiselabz/internal/crypto"
 	"github.com/WiseLabz/wiselabz/internal/httputil"
 	"github.com/WiseLabz/wiselabz/internal/logsafe"
-	"github.com/WiseLabz/wiselabz/internal/notifications"
 )
 
 var slackChannelIDPattern = regexp.MustCompile(`^[A-Z0-9]+$`)
@@ -243,7 +242,7 @@ func (h *Handler) TestNotificationsConfig(w http.ResponseWriter, r *http.Request
 
 	sendErr := tokenErr
 	if sendErr == nil {
-		sendErr = notifications.SendTest(r.Context(), req.Channel, testConfig, secret)
+		sendErr = h.slack.SendTest(r.Context(), req.Channel, testConfig, secret)
 	}
 	detail := map[string]any{"channel": req.Channel, "ok": sendErr == nil}
 	if sendErr != nil {

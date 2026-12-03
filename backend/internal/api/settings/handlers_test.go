@@ -438,7 +438,7 @@ func TestNotificationsConfigSlackTestVerifiesSavedBotToken(t *testing.T) {
 		w.WriteHeader(http.StatusOK)
 	}))
 	defer server.Close()
-	notifications.SetSlackAPIBaseForTest(t, server.URL)
+	h.slack = notifications.NewSlackSender(server.URL)
 
 	save := httptest.NewRequest(http.MethodPut, "/api/notifications/config", strings.NewReader(`{"channels":[{"type":"slack","enabled":true,"config":{"url":"`+server.URL+`/hook","botToken":"xoxb-private","channelId":"C123ABC"}}],"routing":[]}`))
 	save.Header.Set("Content-Type", "application/json")

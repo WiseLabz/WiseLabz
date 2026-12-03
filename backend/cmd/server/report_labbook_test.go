@@ -69,7 +69,6 @@ func TestReportLabBookDispatch(t *testing.T) {
 		}
 	}))
 	defer api.Close()
-	notifications.SetSlackAPIBaseForTest(t, api.URL)
 	webhook := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
 		var payload struct{ Attachments []struct{ Data string } }
 		if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
@@ -122,6 +121,7 @@ func TestReportLabBookDispatch(t *testing.T) {
 		t.Fatal(err)
 	}
 	dispatcher := notifications.NewDispatcher(s, nil)
+	dispatcher.SetSlackSender(notifications.NewSlackSender(api.URL))
 	dispatcher.SetEncryptionKey(base64.StdEncoding.EncodeToString(key))
 	manager := newReportManager(s, nil, dispatcher, blobstore.New(t.TempDir(), 0))
 	def := store.ReportDefinitionRecord{Slug: "weekly", Name: "Weekly", Sections: `["docs"]`, ConnectorIDs: "[]", Channels: `["discord","slack","webhook"]`, AttachLabBook: true, CreatedBy: user.ID}
