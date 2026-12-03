@@ -28,8 +28,8 @@ summary and file in one JSON request; see
 and signature contract. Other channels, including in-app, receive the summary
 only. A Lab Book build failure sends the text report with an omission note.
 
-Slack file uploads require a bot token with the `files:write` scope and a
-channel ID. Invite the bot to that channel. In **Settings → Notifications**, set
+Slack file uploads require a bot token with the `files:write` and `files:read`
+scopes and a channel ID. Invite the bot to that channel. In **Settings → Notifications**, set
 the existing Slack incoming-webhook URL, then enter the bot token and channel
 ID together. The token is write-only: it is encrypted at rest and reads expose
 only whether it is set. Slack text continues to use the incoming webhook. If the
@@ -39,9 +39,10 @@ note; without both token and channel ID, the note explains that setup is needed.
 The last upload step posts the file message, so a lost response (timeout,
 dropped connection or 5xx) does not mean it failed. WiseLabz then asks Slack
 whether the file reached the channel, and sends the text fallback only if it did
-not. This check needs the optional `files:read` scope. If the check cannot be
-completed, the delivery counts as sent, no second message is posted and a warning
-is logged, so grant `files:read` to avoid silently missing a report.
+not. This check uses `files:read`. If it cannot be completed, the delivery
+counts as sent, no second message is posted and a warning is logged. A bot set up
+with only `files:write` still uploads, but can never run the check: add
+`files:read` in the Slack app settings and reinstall the app to the workspace.
 
 The fixed raw-file limits are 8 MiB for Discord, 10 MiB for SMTP, 10 MiB for a
 generic webhook, and 50 MiB for Slack. A file above its channel limit is omitted

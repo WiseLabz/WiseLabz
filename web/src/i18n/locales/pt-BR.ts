@@ -692,7 +692,7 @@ export const ptBR: Catalog = {
     notifications: {
       slackChannelId: 'ID do canal do Slack',
       slackBotToken: 'Token do bot do Slack',
-      slackBotTokenHint: 'Campo somente para gravação. Requer o escopo files:write e o bot deve ser convidado para o canal.',
+      slackBotTokenHint: 'Campo somente para gravação. Requer os escopos files:write e files:read e o bot deve ser convidado para o canal.',
       slackTokenSet: 'Token configurado',
       clearSlackToken: 'Limpar token do bot',
     },

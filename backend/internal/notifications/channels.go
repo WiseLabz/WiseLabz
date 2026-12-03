@@ -258,7 +258,7 @@ func uploadSlackFile(ctx context.Context, token, channelID, title, message strin
 		return err
 	}
 	// Completion posts the message, so check before reporting failure. files.info needs the
-	// optional files:read scope. Checked once: a share landing later can still duplicate.
+	// files:read scope, which bots set up before it was requested may lack. Checked once: a share landing later can still duplicate.
 	info, checkErr := slackAPI(ctx, token, "files.info", url.Values{"file": {result.FileID}})
 	if checkErr != nil {
 		slog.Warn("Slack file share unconfirmed; counting report as sent", "error", err, "check_error", checkErr)

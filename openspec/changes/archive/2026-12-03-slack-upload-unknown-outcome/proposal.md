@@ -6,7 +6,7 @@
 
 - An upload falls back to webhook text only when Slack definitely did not share the file.
 - When the completion outcome is unknown, WiseLabz checks `files.info` before deciding. If that check fails too, the delivery counts as sent and a warning is logged.
-- `files:read` is documented as an optional Slack scope that enables the check.
+- `files:read` is added to the Slack scopes the setup asks for, alongside `files:write`.
 
 ## Capabilities
 
@@ -18,4 +18,4 @@
 
 ## Impact
 
-`backend/internal/notifications/channels.go` and its tests, `docs/REPORTS.md`, `docs/NOTIFICATIONS.md`. No API, schema or configuration change.
+`backend/internal/notifications/channels.go` and its tests, `docs/REPORTS.md`, `docs/NOTIFICATIONS.md`. No API or schema change. Existing Slack apps need `files:read` added and a reinstall to use the check.

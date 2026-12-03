@@ -1702,7 +1702,7 @@ export const en = {
       slackDesc: 'Post events to a Slack channel via incoming webhook.',
       slackChannelId: 'Slack channel ID',
       slackBotToken: 'Slack bot token',
-      slackBotTokenHint: 'Write-only. Requires the files:write scope and a bot invited to the channel.',
+      slackBotTokenHint: 'Write-only. Requires the files:write and files:read scopes and a bot invited to the channel.',
       slackTokenSet: 'Token is set',
       clearSlackToken: 'Clear bot token',
       gotifyDesc: 'Push events to a self-hosted Gotify server.',
