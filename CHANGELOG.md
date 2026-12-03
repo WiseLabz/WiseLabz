@@ -24,6 +24,37 @@
 
 * **discovery:** instance admins can scan a private /24 for Proxmox VE, Proxmox Backup Server, Home Assistant, Portainer, UniFi, AdGuard Home, Traefik, Docker, Caddy, Nginx Proxy Manager, pfSense, OPNsense, TrueNAS and Pi-hole during onboarding and from the add-connector page, and connect what is found. See [docs/NETWORK_DISCOVERY.md](docs/NETWORK_DISCOVERY.md).
 
+## 1.2.0 (2026-12-03)
+
+## What's Changed
+* feat(docs): pre-rendered Lab Book diagrams and in-app print to PDF by @gsaraiva2109 in https://github.com/WiseLabz/WiseLabz/pull/740
+* docs(openspec): archive lab-book-client-render by @gsaraiva2109 in https://github.com/WiseLabz/WiseLabz/pull/742
+* feat(reports): deliver Lab Book files to Slack and generic webhooks by @gsaraiva2109 in https://github.com/WiseLabz/WiseLabz/pull/743
+* fix(deps): bump Go to 1.27.3 for GO-2026-6809 govulncheck finding by @gsaraiva2109 in https://github.com/WiseLabz/WiseLabz/pull/746
+* fix(deps): bump golang.org/x/net to v0.62.0 for govulncheck findings by @gsaraiva2109 in https://github.com/WiseLabz/WiseLabz/pull/747
+* fix(deps): bump dompurify to 3.4.17 for GHSA-6688-9rhm-gjv2 and GHSA-p98j-92pf-mc4p by @gsaraiva2109 in https://github.com/WiseLabz/WiseLabz/pull/748
+* test(docs): fix multipart upload tests on Node 24 by @gsaraiva2109 in https://github.com/WiseLabz/WiseLabz/pull/749
+* fix(deps): update Go to 1.27.4 for govulncheck by @gsaraiva2109 in https://github.com/WiseLabz/WiseLabz/pull/756
+* ci: bump the actions group across 1 directory with 7 updates by @dependabot[bot] in https://github.com/WiseLabz/WiseLabz/pull/755
+* chore(deps): bump the go-minor-patch group in /backend with 9 updates by @dependabot[bot] in https://github.com/WiseLabz/WiseLabz/pull/752
+* chore(deps-dev): bump the web-vite group in /web with 2 updates by @dependabot[bot] in https://github.com/WiseLabz/WiseLabz/pull/751
+* chore(deps): Bump the "images" group with 1 update across multiple ecosystems by @dependabot[bot] in https://github.com/WiseLabz/WiseLabz/pull/750
+* chore(deps): bump the web-major group across 1 directory with 5 updates by @dependabot[bot] in https://github.com/WiseLabz/WiseLabz/pull/757
+* chore(deps): bump the web-minor-patch group across 1 directory with 31 updates by @dependabot[bot] in https://github.com/WiseLabz/WiseLabz/pull/758
+* fix(deps): update websocket for GO-2026-6278 by @gsaraiva2109 in https://github.com/WiseLabz/WiseLabz/pull/759
+* chore(deps): bump the web-major group in /web with 2 updates by @dependabot[bot] in https://github.com/WiseLabz/WiseLabz/pull/764
+* ci: bump the actions group across 2 directories with 6 updates by @dependabot[bot] in https://github.com/WiseLabz/WiseLabz/pull/763
+* chore(deps): bump the go-minor-patch group in /backend with 13 updates by @dependabot[bot] in https://github.com/WiseLabz/WiseLabz/pull/761
+* chore(deps): Bump the "images" group with 2 updates across multiple ecosystems by @dependabot[bot] in https://github.com/WiseLabz/WiseLabz/pull/760
+* chore(deps): bump the web-minor-patch group across 1 directory with 19 updates by @dependabot[bot] in https://github.com/WiseLabz/WiseLabz/pull/765
+* fix(notifications): avoid duplicate Slack report after a lost upload completion by @gsaraiva2109 in https://github.com/WiseLabz/WiseLabz/pull/766
+* refactor(notifications): scope Slack API endpoint to sender by @gsaraiva2109 in https://github.com/WiseLabz/WiseLabz/pull/767
+* feat(connectors): Uptime Kuma connector and any-connector compliance clauses by @gsaraiva2109 in https://github.com/WiseLabz/WiseLabz/pull/768
+* docs(openspec): fix entity-identities and runbook-runs spec validation by @gsaraiva2109 in https://github.com/WiseLabz/WiseLabz/pull/769
+
+
+**Full Changelog**: https://github.com/WiseLabz/WiseLabz/compare/v1.1.0...v1.2.0
+
 ## 1.1.0 (2026-10-16)
 
 ## What's Changed
