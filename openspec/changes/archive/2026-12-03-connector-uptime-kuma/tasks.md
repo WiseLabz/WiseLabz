@@ -28,4 +28,4 @@
 ## 5. Manual checks
 
 - [x] 5.1 Against the user's instance: Test passes, and Sync lists the monitor and its certificate
-- [ ] 5.2 Install Uptime coverage and confirm the findings are plausible
+- [x] 5.2 Install Uptime coverage and confirm the findings are plausible
