@@ -7,7 +7,7 @@
 - [x] 1.3 Registration in `connector/all`, the failure contract, and the pinned type and category lists
 - [x] 1.4 Discovery hint on port 3001 with cross-match fixtures, plus docs/NETWORK_DISCOVERY.md
 - [x] 1.5 Check the entry-page probe, auth and an empty /metrics against a live Uptime Kuma 1.23.17, and add its fixture
-- [ ] 1.6 Check monitor labels against a live instance with active monitors
+- [x] 1.6 Check monitor labels against a live instance with an active HTTPS monitor (v1.23.17: no `monitor_id`, `"null"` placeholders), and anchor certificate `not_after` to the end of the day so days left match Uptime Kuma
 
 ## 2. Compliance
 
@@ -27,5 +27,5 @@
 
 ## 5. Manual checks
 
-- [ ] 5.1 Against the user's instance: Test shows healthy, and Sync lists monitors and certificates
+- [x] 5.1 Against the user's instance: Test passes, and Sync lists the monitor and its certificate
 - [ ] 5.2 Install Uptime coverage and confirm the findings are plausible

@@ -36,7 +36,7 @@ var attributeCatalog = map[string][]connector.AttributeSpec{
 	certificateKind: {
 		{Name: "host", Type: "string", Description: "Host name or IP address of the HTTPS endpoint"},
 		{Name: "port", Type: "number", Description: "TCP port of the HTTPS endpoint"},
-		{Name: "not_after", Type: "string", Description: "Certificate expiry as a UTC timestamp (RFC 3339), derived from Uptime Kuma's days-remaining count and accurate to about one day"},
+		{Name: "not_after", Type: "string", Description: "Certificate expiry as a UTC timestamp (RFC 3339), derived from Uptime Kuma's days-remaining count: the last second of the expiry day"},
 		{Name: "valid", Type: "boolean", Description: "Whether Uptime Kuma considers the certificate valid"},
 	},
 }

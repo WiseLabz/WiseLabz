@@ -29,8 +29,8 @@ Each monitor SHALL become a `monitor` entity. Its target SHALL come from `monito
 - **THEN** they SHALL get different external IDs that do not depend on the order of the series.
 
 ### Requirement: Certificate entities
-For each distinct `host:port` of a monitor that reports `monitor_cert_days_remaining`, the connector SHALL emit one `certificate` entity with external ID `host:port`. Its `not_after` SHALL equal the start of the sync day in UTC plus the reported days, in RFC 3339.
+For each distinct `host:port` of a monitor that reports `monitor_cert_days_remaining`, the connector SHALL emit one `certificate` entity with external ID `host:port`. Its `not_after` SHALL be 23:59:59 UTC on the day that lies the reported number of days after the sync day, in RFC 3339, so that days left computed on the sync day equal the reported count.
 
 #### Scenario: Two monitors on one site
 - **WHEN** an HTTP and a keyword monitor both check `https://wiki.example.lan` and report 42 days
-- **THEN** the snapshot SHALL hold one certificate `wiki.example.lan:443` expiring 42 days after the start of the sync day.
+- **THEN** the snapshot SHALL hold one certificate `wiki.example.lan:443` whose `not_after` is 23:59:59 UTC 42 days after the sync day.

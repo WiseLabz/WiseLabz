@@ -1,26 +1,30 @@
 # HELP monitor_cert_days_remaining The number of days remaining until the certificate expires
 # TYPE monitor_cert_days_remaining gauge
+monitor_cert_days_remaining{monitor_name="Portfolio",monitor_type="http",monitor_url="https://portfolio.example.com",monitor_hostname="null",monitor_port="null"} 38
 
 # HELP monitor_cert_is_valid Is the certificate still valid? (1 = Yes, 0= No)
 # TYPE monitor_cert_is_valid gauge
+monitor_cert_is_valid{monitor_name="Portfolio",monitor_type="http",monitor_url="https://portfolio.example.com",monitor_hostname="null",monitor_port="null"} 1
 
 # HELP monitor_response_time Monitor Response Time (ms)
 # TYPE monitor_response_time gauge
+monitor_response_time{monitor_name="Portfolio",monitor_type="http",monitor_url="https://portfolio.example.com",monitor_hostname="null",monitor_port="null"} 274
 
 # HELP monitor_status Monitor Status (1 = UP, 0= DOWN, 2= PENDING, 3= MAINTENANCE)
 # TYPE monitor_status gauge
+monitor_status{monitor_name="Portfolio",monitor_type="http",monitor_url="https://portfolio.example.com",monitor_hostname="null",monitor_port="null"} 1
 
 # HELP process_cpu_user_seconds_total Total user CPU time spent in seconds.
 # TYPE process_cpu_user_seconds_total counter
-process_cpu_user_seconds_total 0.499398
+process_cpu_user_seconds_total 1.07416
 
 # HELP process_cpu_system_seconds_total Total system CPU time spent in seconds.
 # TYPE process_cpu_system_seconds_total counter
-process_cpu_system_seconds_total 0.070524
+process_cpu_system_seconds_total 0.174936
 
 # HELP process_cpu_seconds_total Total user and system CPU time spent in seconds.
 # TYPE process_cpu_seconds_total counter
-process_cpu_seconds_total 0.569922
+process_cpu_seconds_total 1.2490960000000002
 
 # HELP process_start_time_seconds Start time of the process since unix epoch in seconds.
 # TYPE process_start_time_seconds gauge
@@ -28,15 +32,15 @@ process_start_time_seconds 1796308869
 
 # HELP process_resident_memory_bytes Resident memory size in bytes.
 # TYPE process_resident_memory_bytes gauge
-process_resident_memory_bytes 142893056
+process_resident_memory_bytes 144785408
 
 # HELP process_virtual_memory_bytes Virtual memory size in bytes.
 # TYPE process_virtual_memory_bytes gauge
-process_virtual_memory_bytes 1039003648
+process_virtual_memory_bytes 1040052224
 
 # HELP process_heap_bytes Process heap size in bytes.
 # TYPE process_heap_bytes gauge
-process_heap_bytes 188874752
+process_heap_bytes 189968384
 
 # HELP process_open_fds Number of open file descriptors.
 # TYPE process_open_fds gauge
@@ -48,7 +52,7 @@ process_max_fds 524288
 
 # HELP nodejs_eventloop_lag_seconds Lag of event loop in seconds.
 # TYPE nodejs_eventloop_lag_seconds gauge
-nodejs_eventloop_lag_seconds 0
+nodejs_eventloop_lag_seconds 0.000813624
 
 # HELP nodejs_eventloop_lag_min_seconds The minimum recorded event loop delay.
 # TYPE nodejs_eventloop_lag_min_seconds gauge
@@ -56,15 +60,15 @@ nodejs_eventloop_lag_min_seconds 0.008781824
 
 # HELP nodejs_eventloop_lag_max_seconds The maximum recorded event loop delay.
 # TYPE nodejs_eventloop_lag_max_seconds gauge
-nodejs_eventloop_lag_max_seconds 0.058327039
+nodejs_eventloop_lag_max_seconds 0.060588031
 
 # HELP nodejs_eventloop_lag_mean_seconds The mean of the recorded event loop delays.
 # TYPE nodejs_eventloop_lag_mean_seconds gauge
-nodejs_eventloop_lag_mean_seconds 0.010206233372210813
+nodejs_eventloop_lag_mean_seconds 0.010203609689608146
 
 # HELP nodejs_eventloop_lag_stddev_seconds The standard deviation of the recorded event loop delays.
 # TYPE nodejs_eventloop_lag_stddev_seconds gauge
-nodejs_eventloop_lag_stddev_seconds 0.0008529368912442587
+nodejs_eventloop_lag_stddev_seconds 0.000837087692277375
 
 # HELP nodejs_eventloop_lag_p50_seconds The 50th percentile of the recorded event loop delays.
 # TYPE nodejs_eventloop_lag_p50_seconds gauge
@@ -72,11 +76,11 @@ nodejs_eventloop_lag_p50_seconds 0.010100735
 
 # HELP nodejs_eventloop_lag_p90_seconds The 90th percentile of the recorded event loop delays.
 # TYPE nodejs_eventloop_lag_p90_seconds gauge
-nodejs_eventloop_lag_p90_seconds 0.010248191
+nodejs_eventloop_lag_p90_seconds 0.010272767
 
 # HELP nodejs_eventloop_lag_p99_seconds The 99th percentile of the recorded event loop delays.
 # TYPE nodejs_eventloop_lag_p99_seconds gauge
-nodejs_eventloop_lag_p99_seconds 0.011223039
+nodejs_eventloop_lag_p99_seconds 0.011231231
 
 # HELP nodejs_active_handles Number of active libuv handles grouped by handle type. Every handle type is C++ class name.
 # TYPE nodejs_active_handles gauge
@@ -96,21 +100,21 @@ nodejs_active_requests_total 0
 
 # HELP nodejs_heap_size_total_bytes Process heap size from Node.js in bytes.
 # TYPE nodejs_heap_size_total_bytes gauge
-nodejs_heap_size_total_bytes 70725632
+nodejs_heap_size_total_bytes 72036352
 
 # HELP nodejs_heap_size_used_bytes Process heap size used from Node.js in bytes.
 # TYPE nodejs_heap_size_used_bytes gauge
-nodejs_heap_size_used_bytes 66146544
+nodejs_heap_size_used_bytes 68480344
 
 # HELP nodejs_external_memory_bytes Node.js external memory size in bytes.
 # TYPE nodejs_external_memory_bytes gauge
-nodejs_external_memory_bytes 20143951
+nodejs_external_memory_bytes 20200868
 
 # HELP nodejs_heap_space_size_total_bytes Process heap space size total from Node.js in bytes.
 # TYPE nodejs_heap_space_size_total_bytes gauge
 nodejs_heap_space_size_total_bytes{space="read_only"} 0
-nodejs_heap_space_size_total_bytes{space="old"} 55988224
-nodejs_heap_space_size_total_bytes{space="code"} 2306048
+nodejs_heap_space_size_total_bytes{space="old"} 57036800
+nodejs_heap_space_size_total_bytes{space="code"} 2568192
 nodejs_heap_space_size_total_bytes{space="map"} 3416064
 nodejs_heap_space_size_total_bytes{space="large_object"} 7966720
 nodejs_heap_space_size_total_bytes{space="code_large_object"} 0
@@ -120,24 +124,24 @@ nodejs_heap_space_size_total_bytes{space="new"} 1048576
 # HELP nodejs_heap_space_size_used_bytes Process heap space size used from Node.js in bytes.
 # TYPE nodejs_heap_space_size_used_bytes gauge
 nodejs_heap_space_size_used_bytes{space="read_only"} 0
-nodejs_heap_space_size_used_bytes{space="old"} 53252280
-nodejs_heap_space_size_used_bytes{space="code"} 2118464
-nodejs_heap_space_size_used_bytes{space="map"} 2741616
+nodejs_heap_space_size_used_bytes{space="old"} 54508792
+nodejs_heap_space_size_used_bytes{space="code"} 2371072
+nodejs_heap_space_size_used_bytes{space="map"} 3040992
 nodejs_heap_space_size_used_bytes{space="large_object"} 7772192
 nodejs_heap_space_size_used_bytes{space="code_large_object"} 0
 nodejs_heap_space_size_used_bytes{space="new_large_object"} 0
-nodejs_heap_space_size_used_bytes{space="new"} 272656
+nodejs_heap_space_size_used_bytes{space="new"} 792512
 
 # HELP nodejs_heap_space_size_available_bytes Process heap space size available from Node.js in bytes.
 # TYPE nodejs_heap_space_size_available_bytes gauge
 nodejs_heap_space_size_available_bytes{space="read_only"} 0
-nodejs_heap_space_size_available_bytes{space="old"} 1641504
-nodejs_heap_space_size_available_bytes{space="code"} 40128
-nodejs_heap_space_size_available_bytes{space="map"} 612848
+nodejs_heap_space_size_available_bytes{space="old"} 1404176
+nodejs_heap_space_size_available_bytes{space="code"} 33280
+nodejs_heap_space_size_available_bytes{space="map"} 313472
 nodejs_heap_space_size_available_bytes{space="large_object"} 0
 nodejs_heap_space_size_available_bytes{space="code_large_object"} 0
 nodejs_heap_space_size_available_bytes{space="new_large_object"} 1030976
-nodejs_heap_space_size_available_bytes{space="new"} 758320
+nodejs_heap_space_size_available_bytes{space="new"} 238464
 
 # HELP nodejs_version_info Node.js version info.
 # TYPE nodejs_version_info gauge
@@ -163,24 +167,24 @@ nodejs_gc_duration_seconds_bucket{le="5",kind="major"} 2
 nodejs_gc_duration_seconds_bucket{le="+Inf",kind="major"} 2
 nodejs_gc_duration_seconds_sum{kind="major"} 0.013417023658752442
 nodejs_gc_duration_seconds_count{kind="major"} 2
-nodejs_gc_duration_seconds_bucket{le="0.001",kind="weakcb"} 2
-nodejs_gc_duration_seconds_bucket{le="0.01",kind="weakcb"} 3
-nodejs_gc_duration_seconds_bucket{le="0.1",kind="weakcb"} 3
-nodejs_gc_duration_seconds_bucket{le="1",kind="weakcb"} 3
-nodejs_gc_duration_seconds_bucket{le="2",kind="weakcb"} 3
-nodejs_gc_duration_seconds_bucket{le="5",kind="weakcb"} 3
-nodejs_gc_duration_seconds_bucket{le="+Inf",kind="weakcb"} 3
-nodejs_gc_duration_seconds_sum{kind="weakcb"} 0.001381903648376465
-nodejs_gc_duration_seconds_count{kind="weakcb"} 3
-nodejs_gc_duration_seconds_bucket{le="0.001",kind="minor"} 2
-nodejs_gc_duration_seconds_bucket{le="0.01",kind="minor"} 2
-nodejs_gc_duration_seconds_bucket{le="0.1",kind="minor"} 2
-nodejs_gc_duration_seconds_bucket{le="1",kind="minor"} 2
-nodejs_gc_duration_seconds_bucket{le="2",kind="minor"} 2
-nodejs_gc_duration_seconds_bucket{le="5",kind="minor"} 2
-nodejs_gc_duration_seconds_bucket{le="+Inf",kind="minor"} 2
-nodejs_gc_duration_seconds_sum{kind="minor"} 0.0008274478912353516
-nodejs_gc_duration_seconds_count{kind="minor"} 2
+nodejs_gc_duration_seconds_bucket{le="0.001",kind="weakcb"} 10
+nodejs_gc_duration_seconds_bucket{le="0.01",kind="weakcb"} 11
+nodejs_gc_duration_seconds_bucket{le="0.1",kind="weakcb"} 11
+nodejs_gc_duration_seconds_bucket{le="1",kind="weakcb"} 11
+nodejs_gc_duration_seconds_bucket{le="2",kind="weakcb"} 11
+nodejs_gc_duration_seconds_bucket{le="5",kind="weakcb"} 11
+nodejs_gc_duration_seconds_bucket{le="+Inf",kind="weakcb"} 11
+nodejs_gc_duration_seconds_sum{kind="weakcb"} 0.0027780714035034178
+nodejs_gc_duration_seconds_count{kind="weakcb"} 11
+nodejs_gc_duration_seconds_bucket{le="0.001",kind="minor"} 14
+nodejs_gc_duration_seconds_bucket{le="0.01",kind="minor"} 14
+nodejs_gc_duration_seconds_bucket{le="0.1",kind="minor"} 14
+nodejs_gc_duration_seconds_bucket{le="1",kind="minor"} 14
+nodejs_gc_duration_seconds_bucket{le="2",kind="minor"} 14
+nodejs_gc_duration_seconds_bucket{le="5",kind="minor"} 14
+nodejs_gc_duration_seconds_bucket{le="+Inf",kind="minor"} 14
+nodejs_gc_duration_seconds_sum{kind="minor"} 0.005482431411743164
+nodejs_gc_duration_seconds_count{kind="minor"} 14
 
 # HELP app_version The service version by package.json
 # TYPE app_version gauge
@@ -197,4 +201,4 @@ app_version{version="1.23.17",major="1",minor="23",patch="17"} 1
 
 # HELP expressjs_number_of_open_connections Number of open connections to the Express.js server
 # TYPE expressjs_number_of_open_connections gauge
-expressjs_number_of_open_connections 0
+expressjs_number_of_open_connections 3

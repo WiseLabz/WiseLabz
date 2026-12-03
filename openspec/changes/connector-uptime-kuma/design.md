@@ -12,7 +12,7 @@ The external ID is `ScopedExternalID("uptimekuma", url, monitor_id)` when the ID
 
 ## Certificates
 
-Uptime Kuma exports only whole days remaining. `not_after` = the start of the sync day (UTC) + days, so it changes at most once a day and is accurate to about one day. Certificates are deduplicated by `host:port`. Their external ID is `host:port`, the same form the TLS probe uses, so the two link to each other.
+Uptime Kuma exports only whole days remaining. `not_after` is 23:59:59 UTC on (sync day + days). It changes at most once a day and lands on the right date. Days left computed from it on the sync day then equal Uptime Kuma's count. With midnight instead, the floored count would be one lower. Checked live: a 38-day certificate expiring at 2027-01-10T16:01Z is derived as 2027-01-10T23:59:59Z. Certificates are deduplicated by `host:port`. Their external ID is `host:port`, the same form the TLS probe uses, so the two link to each other.
 
 ## Any-connector clause
 

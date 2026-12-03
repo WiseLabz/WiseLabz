@@ -73,9 +73,9 @@ There is one certificate per distinct `host:port` across all HTTPS monitors, so 
 site share a certificate. Its attributes are `host`, `port`, `valid`, and `not_after`.
 
 Uptime Kuma reports whole days remaining, not an expiry date. `not_after` is
-therefore the start of the sync day (UTC) plus the days remaining, which is accurate to
-about one day. That precision is enough for the certificate-expiry bands. For an exact expiry time,
-add the endpoint to a [TLS Probe](TLS_PROBE.md).
+therefore set to 23:59:59 UTC on the day that many days after the sync day. The date is
+right, but the time of day is not. On the sync day, the days left that WiseLabz shows match
+Uptime Kuma's count. For an exact expiry time, add the endpoint to a [TLS Probe](TLS_PROBE.md).
 
 These certificates appear in the expiring-certificates view, and the **Certificate
 expiry** compliance pack includes 30-, 7- and 1-day rules for them.

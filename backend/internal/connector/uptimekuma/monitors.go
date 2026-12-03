@@ -144,8 +144,8 @@ func statusName(v float64) string {
 // buildMonitors renders the monitors section and emits one monitor entity per
 // monitor plus one certificate entity per distinct HTTPS endpoint that reports
 // certificate data. fetchDay is the UTC start of the fetch day; a
-// certificate's not_after is fetchDay plus the remaining days Uptime Kuma
-// reports, so it is accurate to about one day.
+// certificate's not_after is the end of the day that lies the reported number
+// of days after it, so its date is right and its time is not.
 func buildMonitors(monitors []*monitor, sourceURL string, fetchDay time.Time) (sections []connector.SnapshotSection, entities []connector.SnapshotEntity) {
 	if len(monitors) == 0 {
 		return []connector.SnapshotSection{{Title: monitorsTitle, Content: noMonitorsContent}}, nil
@@ -253,7 +253,9 @@ func certificateEntity(m *monitor, host string, port int, fetchDay time.Time) (c
 		port = defaultHTTPSPort
 	}
 	id := net.JoinHostPort(host, strconv.Itoa(port))
-	notAfter := fetchDay.AddDate(0, 0, int(*m.certDays)).UTC().Format(time.RFC3339)
+	// The last second of the day the certificate expires on: days left
+	// computed from it on the sync day equals Uptime Kuma's own count.
+	notAfter := fetchDay.AddDate(0, 0, int(*m.certDays)+1).Add(-time.Second).UTC().Format(time.RFC3339)
 	attrs := map[string]any{"host": host, "port": port, "not_after": notAfter}
 	if m.certOK != nil {
 		attrs["valid"] = *m.certOK

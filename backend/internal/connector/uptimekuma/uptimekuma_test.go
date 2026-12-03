@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/WiseLabz/wiselabz/internal/compliance"
 	"github.com/WiseLabz/wiselabz/internal/connector"
 )
 
@@ -115,11 +116,11 @@ func TestFetchV1(t *testing.T) {
 		t.Fatalf("certificates = %v, want wiki and legacy deduplicated", certs)
 	}
 	wikiCert := certs["wiki.example.lan:443"][0]
-	if wikiCert.Attributes["not_after"] != "2027-01-14T00:00:00Z" || wikiCert.Attributes["valid"] != true {
+	if wikiCert.Attributes["not_after"] != "2027-01-14T23:59:59Z" || wikiCert.Attributes["valid"] != true {
 		t.Errorf("wiki certificate = %v", wikiCert.Attributes)
 	}
 	legacy := certs["legacy.example.lan:8443"][0]
-	if legacy.Attributes["not_after"] != "2026-11-30T00:00:00Z" || legacy.Attributes["valid"] != false {
+	if legacy.Attributes["not_after"] != "2026-11-30T23:59:59Z" || legacy.Attributes["valid"] != false {
 		t.Errorf("legacy certificate = %v", legacy.Attributes)
 	}
 	if len(snapshot.Sections) != 2 {
@@ -175,17 +176,39 @@ func TestFetchNoMonitors(t *testing.T) {
 	}
 }
 
-// TestFetchRealEmptyInstance reads the full /metrics body of a real Uptime
-// Kuma 1.23.17 with no active monitors: Node.js default metrics (histograms
-// with le labels included) and declared but empty monitor families.
-func TestFetchRealEmptyInstance(t *testing.T) {
-	c := newTestConnector(t, fixture(t, "metrics_v1_23_17_no_monitors.txt"), "uk1_test")
+// TestFetchRealInstance reads the full /metrics body of a real Uptime Kuma
+// 1.23.17 with one HTTPS monitor (host name replaced): Node.js default metrics,
+// histograms with le labels, and "null" placeholders for unset labels.
+func TestFetchRealInstance(t *testing.T) {
+	c := newTestConnector(t, fixture(t, "metrics_v1_23_17_one_monitor.txt"), "uk1_test")
 	snapshot, err := c.Fetch(context.Background(), nil)
 	if err != nil {
 		t.Fatalf("Fetch: %v", err)
 	}
-	if len(snapshot.Entities) != 0 || snapshot.Metadata["uptimekuma_version"] != "1.23.17" {
-		t.Errorf("snapshot = %+v", snapshot)
+	if snapshot.Metadata["uptimekuma_version"] != "1.23.17" || len(snapshot.Entities) != 2 {
+		t.Fatalf("snapshot = %+v", snapshot)
+	}
+	monitor, cert := snapshot.Entities[0], snapshot.Entities[1]
+	if monitor.Kind != monitorKind || monitor.Name != "Portfolio" || monitor.Hostname != "portfolio.example.com" ||
+		monitor.Attributes["status"] != "up" || monitor.Attributes["cert_days_remaining"] != 38.0 {
+		t.Errorf("monitor = %+v", monitor)
+	}
+	if cert.Kind != certificateKind || cert.ExternalID != "portfolio.example.com:443" {
+		t.Errorf("certificate = %+v", cert)
+	}
+	notAfter, err := time.Parse(time.RFC3339, cert.Attributes["not_after"].(string))
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Any time on the sync day, days left must equal Uptime Kuma's count.
+	for _, now := range []time.Time{
+		time.Date(2026, 12, 3, 0, 0, 0, 0, time.UTC),
+		c.now(),
+		time.Date(2026, 12, 3, 23, 59, 58, 0, time.UTC),
+	} {
+		if got := compliance.DaysLeft(notAfter, now); got != 38 {
+			t.Errorf("DaysLeft at %s = %d, want 38", now, got)
+		}
 	}
 }
 
