@@ -73,7 +73,8 @@ export const getPatchMeResponseMock = (
   ...overrideResponse,
 });
 
-export const getGetMeSessionsResponseMock = (): Session[] =>
+export const getGetMeSessionsResponseMock = (overrideResponse?: Session[]): Session[] =>
+  overrideResponse ??
   Array.from({ length: faker.number.int({ min: 1, max: 4 }) }, (_, i) => i + 1).map(() => ({
     id: faker.string.alpha({ length: { min: 10, max: 20 } }),
     userAgent: faker.helpers.arrayElement([

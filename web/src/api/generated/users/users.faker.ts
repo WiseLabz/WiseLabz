@@ -11,7 +11,8 @@ import { faker } from '@faker-js/faker';
 import { UserRole } from '../../model';
 import type { User } from '../../model';
 
-export const getGetUsersResponseMock = (): User[] =>
+export const getGetUsersResponseMock = (overrideResponse?: User[]): User[] =>
+  overrideResponse ??
   Array.from({ length: faker.number.int({ min: 1, max: 4 }) }, (_, i) => i + 1).map(() => ({
     id: faker.string.alpha({ length: { min: 10, max: 20 } }),
     username: faker.string.alpha({ length: { min: 10, max: 20 } }),

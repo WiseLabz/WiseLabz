@@ -40,7 +40,8 @@ import type {
   UptimeReport,
 } from '../../model';
 
-export const getGetConnectorsResponseMock = (): Connector[] =>
+export const getGetConnectorsResponseMock = (overrideResponse?: Connector[]): Connector[] =>
+  overrideResponse ??
   Array.from({ length: faker.number.int({ min: 1, max: 4 }) }, (_, i) => i + 1).map(() => ({
     id: faker.string.alpha({ length: { min: 10, max: 20 } }),
     name: faker.string.alpha({ length: { min: 10, max: 20 } }),
@@ -273,7 +274,10 @@ export const getPreviewConnectorRecipeResponseMock = (
   ...overrideResponse,
 });
 
-export const getGetConnectorsSchemaResponseMock = (): ConnectorTypeSchema[] =>
+export const getGetConnectorsSchemaResponseMock = (
+  overrideResponse?: ConnectorTypeSchema[]
+): ConnectorTypeSchema[] =>
+  overrideResponse ??
   Array.from({ length: faker.number.int({ min: 1, max: 4 }) }, (_, i) => i + 1).map(() => ({
     category: faker.helpers.arrayElement(Object.values(ConnectorCategory)),
     type: faker.string.alpha({ length: { min: 10, max: 20 } }),
@@ -887,7 +891,10 @@ export const getPostConnectorsConnectorIdActionsNameResponseMock = ():
     { ...getPostConnectorsConnectorIdActionsNameResponseActionResultMock() },
   ]);
 
-export const getGetConnectorsConnectorIdConfigFieldsResponseMock = (): ConfigField[] =>
+export const getGetConnectorsConnectorIdConfigFieldsResponseMock = (
+  overrideResponse?: ConfigField[]
+): ConfigField[] =>
+  overrideResponse ??
   Array.from({ length: faker.number.int({ min: 1, max: 4 }) }, (_, i) => i + 1).map(() => ({
     key: faker.string.alpha({ length: { min: 10, max: 20 } }),
     label: faker.string.alpha({ length: { min: 10, max: 20 } }),
@@ -1033,7 +1040,10 @@ export const getPostConnectorsConnectorIdSyncResponseMock = (
   ...overrideResponse,
 });
 
-export const getGetConnectorsConnectorIdSyncsResponseMock = (): SyncRun[] =>
+export const getGetConnectorsConnectorIdSyncsResponseMock = (
+  overrideResponse?: SyncRun[]
+): SyncRun[] =>
+  overrideResponse ??
   Array.from({ length: faker.number.int({ min: 1, max: 4 }) }, (_, i) => i + 1).map(() => ({
     id: faker.string.alpha({ length: { min: 10, max: 20 } }),
     connectorId: faker.string.alpha({ length: { min: 10, max: 20 } }),
@@ -1057,7 +1067,10 @@ export const getGetConnectorsConnectorIdSyncsResponseMock = (): SyncRun[] =>
     ]),
   }));
 
-export const getGetConnectorsConnectorIdSnapshotsResponseMock = (): SnapshotSummary[] =>
+export const getGetConnectorsConnectorIdSnapshotsResponseMock = (
+  overrideResponse?: SnapshotSummary[]
+): SnapshotSummary[] =>
+  overrideResponse ??
   Array.from({ length: faker.number.int({ min: 1, max: 4 }) }, (_, i) => i + 1).map(() => ({
     id: faker.string.alpha({ length: { min: 10, max: 20 } }),
     fetchedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
@@ -1401,7 +1414,10 @@ export const getDeleteConnectorsConnectorIdGoldenSnapshotResponseMock = (
   ...overrideResponse,
 });
 
-export const getGetConnectorsMaintenanceWindowsResponseMock = (): MaintenanceWindow[] =>
+export const getGetConnectorsMaintenanceWindowsResponseMock = (
+  overrideResponse?: MaintenanceWindow[]
+): MaintenanceWindow[] =>
+  overrideResponse ??
   Array.from({ length: faker.number.int({ min: 1, max: 4 }) }, (_, i) => i + 1).map(() => ({
     id: faker.string.alpha({ length: { min: 10, max: 20 } }),
     connectorId: faker.string.alpha({ length: { min: 10, max: 20 } }),
@@ -1422,14 +1438,16 @@ export const getPostSyncResponseMock = (
   ...overrideResponse,
 });
 
-export const getGetConnectorsConnectorIdPermissionsResponseMock =
-  (): GetConnectorsConnectorIdPermissions200Item[] =>
-    Array.from({ length: faker.number.int({ min: 1, max: 4 }) }, (_, i) => i + 1).map(() => ({
-      source: faker.helpers.arrayElement([
-        faker.helpers.arrayElement(['manual', 'oidc', 'config'] as const),
-        undefined,
-      ]),
-    }));
+export const getGetConnectorsConnectorIdPermissionsResponseMock = (
+  overrideResponse?: GetConnectorsConnectorIdPermissions200Item[]
+): GetConnectorsConnectorIdPermissions200Item[] =>
+  overrideResponse ??
+  Array.from({ length: faker.number.int({ min: 1, max: 4 }) }, (_, i) => i + 1).map(() => ({
+    source: faker.helpers.arrayElement([
+      faker.helpers.arrayElement(['manual', 'oidc', 'config'] as const),
+      undefined,
+    ]),
+  }));
 
 export const getPutConnectorsConnectorIdPermissionsUserIdResponseMock = (
   overrideResponse: Partial<Extract<PutConnectorsConnectorIdPermissionsUserId200, object>> = {}

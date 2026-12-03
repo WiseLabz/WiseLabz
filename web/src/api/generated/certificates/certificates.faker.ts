@@ -10,7 +10,10 @@ import { faker } from '@faker-js/faker';
 
 import type { CertificateExpiry } from '../../model';
 
-export const getGetCertificatesResponseMock = (): CertificateExpiry[] =>
+export const getGetCertificatesResponseMock = (
+  overrideResponse?: CertificateExpiry[]
+): CertificateExpiry[] =>
+  overrideResponse ??
   Array.from({ length: faker.number.int({ min: 1, max: 4 }) }, (_, i) => i + 1).map(() => ({
     name: faker.string.alpha({ length: { min: 10, max: 20 } }),
     connectorId: faker.string.alpha({ length: { min: 10, max: 20 } }),
