@@ -113,7 +113,8 @@ write-only and encrypted at rest; reads expose only `botTokenSet`. Both token an
 must be present together. Slack tests send a webhook test message and call Slack `auth.test` when
 a bot token is set. On successful report upload, Slack posts one message with the file and report
 summary; the incoming webhook is not used for that delivery. An upload error falls back to
-webhook text with an omission note.
+webhook text with an omission note, except when Slack may already have posted the file; see
+[REPORTS.md](REPORTS.md) for that check and the optional `files:read` scope.
 
 The fixed raw-file limits across report channels are 8 MiB for Discord, 10 MiB for SMTP,
 10 MiB for generic webhooks, and 50 MiB for Slack. When a report delivery fails, its Lab Book
