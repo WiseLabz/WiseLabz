@@ -399,7 +399,8 @@ export const getGetSystemDiagnosticsResponseMock = (
   ...overrideResponse,
 });
 
-export const getGetSystemJobsResponseMock = (): JobInfo[] =>
+export const getGetSystemJobsResponseMock = (overrideResponse?: JobInfo[]): JobInfo[] =>
+  overrideResponse ??
   Array.from({ length: faker.number.int({ min: 1, max: 4 }) }, (_, i) => i + 1).map(() => ({
     name: faker.string.alpha({ length: { min: 10, max: 20 } }),
     cronExpr: faker.string.alpha({ length: { min: 10, max: 20 } }),

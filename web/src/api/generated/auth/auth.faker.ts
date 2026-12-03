@@ -220,7 +220,8 @@ export const getPostAuthElevateOidcCompleteResponseMock = (
   ...overrideResponse,
 });
 
-export const getGetAuthApiKeysResponseMock = (): ApiKey[] =>
+export const getGetAuthApiKeysResponseMock = (overrideResponse?: ApiKey[]): ApiKey[] =>
+  overrideResponse ??
   Array.from({ length: faker.number.int({ min: 1, max: 4 }) }, (_, i) => i + 1).map(() => ({
     id: faker.string.uuid(),
     name: faker.string.alpha({ length: { min: 10, max: 20 } }),

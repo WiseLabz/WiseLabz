@@ -19,7 +19,10 @@ import {
 } from '../../model';
 import type { Report, ReportDefinition, ReportPage } from '../../model';
 
-export const getGetReportsDefinitionsResponseMock = (): ReportDefinition[] =>
+export const getGetReportsDefinitionsResponseMock = (
+  overrideResponse?: ReportDefinition[]
+): ReportDefinition[] =>
+  overrideResponse ??
   Array.from({ length: faker.number.int({ min: 1, max: 4 }) }, (_, i) => i + 1).map(() => ({
     id: faker.string.alpha({ length: { min: 10, max: 20 } }),
     slug: faker.string.alpha({ length: { min: 10, max: 20 } }),

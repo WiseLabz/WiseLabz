@@ -169,7 +169,8 @@ export const getPostDocsResponseMock = (
   ...overrideResponse,
 });
 
-export const getGetDocsTrashResponseMock = (): Doc[] =>
+export const getGetDocsTrashResponseMock = (overrideResponse?: Doc[]): Doc[] =>
+  overrideResponse ??
   Array.from({ length: faker.number.int({ min: 1, max: 4 }) }, (_, i) => i + 1).map(() => ({
     docId: faker.string.alpha({ length: { min: 10, max: 20 } }),
     title: faker.string.alpha({ length: { min: 10, max: 20 } }),
@@ -485,7 +486,10 @@ export const getDeleteDocsImportPullResponseMock = (
   ...overrideResponse,
 });
 
-export const getPostDocsImportImportIdCommitResponseMock = (): DocImportCreated[] =>
+export const getPostDocsImportImportIdCommitResponseMock = (
+  overrideResponse?: DocImportCreated[]
+): DocImportCreated[] =>
+  overrideResponse ??
   Array.from({ length: faker.number.int({ min: 1, max: 4 }) }, (_, i) => i + 1).map(() => ({
     docId: faker.string.alpha({ length: { min: 10, max: 20 } }),
     title: faker.string.alpha({ length: { min: 10, max: 20 } }),
@@ -872,13 +876,19 @@ export const getPatchDocsDocIdResponseMock = (
   ...overrideResponse,
 });
 
-export const getGetDocsDocIdBacklinksResponseMock = (): DocBacklink[] =>
+export const getGetDocsDocIdBacklinksResponseMock = (
+  overrideResponse?: DocBacklink[]
+): DocBacklink[] =>
+  overrideResponse ??
   Array.from({ length: faker.number.int({ min: 1, max: 4 }) }, (_, i) => i + 1).map(() => ({
     id: faker.string.uuid(),
     title: faker.string.alpha({ length: { min: 10, max: 20 } }),
   }));
 
-export const getGetDocsDocIdAttachmentsResponseMock = (): DocAttachment[] =>
+export const getGetDocsDocIdAttachmentsResponseMock = (
+  overrideResponse?: DocAttachment[]
+): DocAttachment[] =>
+  overrideResponse ??
   Array.from({ length: faker.number.int({ min: 1, max: 4 }) }, (_, i) => i + 1).map(() => ({
     id: faker.string.alpha({ length: { min: 10, max: 20 } }),
     docId: faker.string.alpha({ length: { min: 10, max: 20 } }),
@@ -914,7 +924,10 @@ export const getPostDocsDocIdAttachmentsResponseMock = (
 
 export const getGetAttachmentsAidRawResponseMock = (): Blob => new Blob();
 
-export const getGetDocsDocIdVersionsResponseMock = (): DocVersionMeta[] =>
+export const getGetDocsDocIdVersionsResponseMock = (
+  overrideResponse?: DocVersionMeta[]
+): DocVersionMeta[] =>
+  overrideResponse ??
   Array.from({ length: faker.number.int({ min: 1, max: 4 }) }, (_, i) => i + 1).map(() => ({
     rev: faker.number.int(),
     createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
@@ -1227,7 +1240,10 @@ export const getPostDocsTopologyResponseMock = (
   ...overrideResponse,
 });
 
-export const getGetDocsShareLinksResponseMock = (): GetDocsShareLinks200Item[] =>
+export const getGetDocsShareLinksResponseMock = (
+  overrideResponse?: GetDocsShareLinks200Item[]
+): GetDocsShareLinks200Item[] =>
+  overrideResponse ??
   Array.from({ length: faker.number.int({ min: 1, max: 4 }) }, (_, i) => i + 1).map(() => ({}));
 
 export const getPostDocsShareLinksResponseMock = (): PostDocsShareLinks201 => ({});

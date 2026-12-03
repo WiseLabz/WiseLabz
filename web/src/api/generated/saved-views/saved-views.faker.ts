@@ -11,7 +11,8 @@ import { faker } from '@faker-js/faker';
 import { SavedViewSurface } from '../../model';
 import type { SavedView } from '../../model';
 
-export const getGetSavedViewsResponseMock = (): SavedView[] =>
+export const getGetSavedViewsResponseMock = (overrideResponse?: SavedView[]): SavedView[] =>
+  overrideResponse ??
   Array.from({ length: faker.number.int({ min: 1, max: 4 }) }, (_, i) => i + 1).map(() => ({
     id: faker.string.alpha({ length: { min: 10, max: 20 } }),
     userId: faker.string.alpha({ length: { min: 10, max: 20 } }),

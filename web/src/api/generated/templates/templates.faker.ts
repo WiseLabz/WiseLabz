@@ -16,7 +16,8 @@ import type {
   TemplateVersionMeta,
 } from '../../model';
 
-export const getGetTemplatesResponseMock = (): Template[] =>
+export const getGetTemplatesResponseMock = (overrideResponse?: Template[]): Template[] =>
+  overrideResponse ??
   Array.from({ length: faker.number.int({ min: 1, max: 4 }) }, (_, i) => i + 1).map(() => ({
     id: faker.string.alpha({ length: { min: 10, max: 20 } }),
     name: faker.string.alpha({ length: { min: 10, max: 20 } }),
@@ -172,7 +173,10 @@ export const getPostTemplatesTemplateIdPreviewResponseMock = (
   ...overrideResponse,
 });
 
-export const getGetTemplatesTemplateIdVersionsResponseMock = (): TemplateVersionMeta[] =>
+export const getGetTemplatesTemplateIdVersionsResponseMock = (
+  overrideResponse?: TemplateVersionMeta[]
+): TemplateVersionMeta[] =>
+  overrideResponse ??
   Array.from({ length: faker.number.int({ min: 1, max: 4 }) }, (_, i) => i + 1).map(() => ({
     rev: faker.number.int(),
     createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',

@@ -153,7 +153,10 @@ export const getPostAiConfigTestResponseMock = (
   ...overrideResponse,
 });
 
-export const getGetAiConfigFallbackProvidersResponseMock = (): AiFallbackProvider[] =>
+export const getGetAiConfigFallbackProvidersResponseMock = (
+  overrideResponse?: AiFallbackProvider[]
+): AiFallbackProvider[] =>
+  overrideResponse ??
   Array.from({ length: faker.number.int({ min: 1, max: 4 }) }, (_, i) => i + 1).map(() => ({
     provider: faker.helpers.arrayElement(['anthropic', 'openai', 'ollama'] as const),
     model: faker.helpers.arrayElement([
@@ -170,7 +173,10 @@ export const getGetAiConfigFallbackProvidersResponseMock = (): AiFallbackProvide
     ]),
   }));
 
-export const getPutAiConfigFallbackProvidersResponseMock = (): AiFallbackProvider[] =>
+export const getPutAiConfigFallbackProvidersResponseMock = (
+  overrideResponse?: AiFallbackProvider[]
+): AiFallbackProvider[] =>
+  overrideResponse ??
   Array.from({ length: faker.number.int({ min: 1, max: 4 }) }, (_, i) => i + 1).map(() => ({
     provider: faker.helpers.arrayElement(['anthropic', 'openai', 'ollama'] as const),
     model: faker.helpers.arrayElement([

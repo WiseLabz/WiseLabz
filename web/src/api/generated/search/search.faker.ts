@@ -224,13 +224,19 @@ export const getGetEntitiesIdResponseMock = (
   ...overrideResponse,
 });
 
-export const getGetEntitiesIdBacklinksResponseMock = (): DocBacklink[] =>
+export const getGetEntitiesIdBacklinksResponseMock = (
+  overrideResponse?: DocBacklink[]
+): DocBacklink[] =>
+  overrideResponse ??
   Array.from({ length: faker.number.int({ min: 1, max: 4 }) }, (_, i) => i + 1).map(() => ({
     id: faker.string.uuid(),
     title: faker.string.alpha({ length: { min: 10, max: 20 } }),
   }));
 
-export const getGetEntityOverridesResponseMock = (): EntityOverride[] =>
+export const getGetEntityOverridesResponseMock = (
+  overrideResponse?: EntityOverride[]
+): EntityOverride[] =>
+  overrideResponse ??
   Array.from({ length: faker.number.int({ min: 1, max: 4 }) }, (_, i) => i + 1).map(() => ({
     id: faker.string.uuid(),
     action: faker.helpers.arrayElement(['detach', 'merge'] as const),

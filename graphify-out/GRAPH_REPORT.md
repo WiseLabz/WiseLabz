@@ -1,7 +1,7 @@
-# Graph Report - chore-deps-bump-the-web-minor-patch-group-across  (2026-11-22)
+# Graph Report - chore-deps-bump-the-web-minor-patch-group-across  (2026-12-03)
 
 ## Corpus Check
-- 1719 files · ~1,410,600 words
+- 1719 files · ~1,410,596 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 27 file(s) not represented in the graph (top: (none) 15, .tmpl 3, .toml 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `adfe8904`
+- Built from commit: `5ba22efc`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
