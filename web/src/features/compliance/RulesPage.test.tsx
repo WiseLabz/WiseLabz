@@ -105,6 +105,27 @@ describe('RulesPage', () => {
     expect(installed).toBe(true);
   });
 
+  it('creates an any-service clause with built-in join fields only', async () => {
+    let body: Record<string, unknown> | undefined;
+    server.use(http.post('/api/compliance/rules', async ({ request }) => { body = await request.json() as Record<string, unknown>; return HttpResponse.json({ ...body, id: 'new', createdAt: '', updatedAt: '' }); }));
+    renderPage();
+    await fillBaseRule();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add related entity check' }));
+    fireEvent.change(screen.getByLabelText('Related service type'), { target: { value: '*' } });
+    expect(screen.getByLabelText('Related entity kind')).toBeDisabled();
+    expect(screen.getByLabelText('Related entity kind')).toHaveValue('*');
+    expect(screen.getAllByRole('button', { name: 'Add condition' })).toHaveLength(1);
+    const relatedOptions = Array.from(screen.getByLabelText('Related field').querySelectorAll('option')).map((o) => o.value).filter(Boolean);
+    expect(relatedOptions).toEqual(['external_id', 'name', 'ip', 'hostname', 'mac']);
+    fireEvent.change(screen.getByLabelText('Source field'), { target: { value: 'ip' } });
+    fireEvent.change(screen.getByLabelText('Related field'), { target: { value: 'ip' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(body).toBeDefined());
+    expect(body?.related).toEqual([{ mode: 'requires', connectorType: '*', entityKind: '*', join: { sourceField: 'ip', relatedField: 'ip' }, conditions: [] }]);
+  });
+
   it('creates a rule with a related clause and a clause condition', async () => {
     let body: Record<string, unknown> | undefined;
     server.use(http.post('/api/compliance/rules', async ({ request }) => { body = await request.json() as Record<string, unknown>; return HttpResponse.json({ ...body, id: 'new', createdAt: '', updatedAt: '' }); }));

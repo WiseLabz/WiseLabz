@@ -378,17 +378,18 @@ func (r *relatedSource) forRule(ctx context.Context, rule compliance.Rule) (comp
 	if len(rule.Related) == 0 {
 		return nil, nil
 	}
+	available := make([]string, 0, len(r.connectors))
+	for _, conn := range r.connectors {
+		available = append(available, conn.Type)
+	}
 	related := make(compliance.RelatedEntities)
-	for _, clause := range rule.Related {
-		if _, done := related[clause.ConnectorType]; done {
-			continue
-		}
-		loaded, err := r.entitiesOfType(ctx, clause.ConnectorType)
+	for _, connectorType := range compliance.RelatedTypes(rule, available) {
+		loaded, err := r.entitiesOfType(ctx, connectorType)
 		if err != nil {
 			return nil, err
 		}
 		if loaded.loaded {
-			related[clause.ConnectorType] = loaded.entities
+			related[connectorType] = loaded.entities
 		}
 	}
 	return related, nil
@@ -448,14 +449,7 @@ func (c *Checker) checkRelatedCompliance(ctx context.Context, connectorID string
 			errs = append(errs, fmt.Errorf("rule %s: %w", records[i].ID, err))
 			continue
 		}
-		hasClauseFor := false
-		for _, clause := range rule.Related {
-			if clause.ConnectorType == conn.Type {
-				hasClauseFor = true
-				break
-			}
-		}
-		if !hasClauseFor {
+		if !compliance.ReadsType(rule, conn.Type) {
 			continue
 		}
 		related, err := sources.forRule(ctx, rule)

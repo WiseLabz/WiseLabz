@@ -14,6 +14,10 @@
 
 ### Features
 
+* **connectors:** add a read-only Uptime Kuma connector. It reads `/metrics` with an API key and reports each active monitor (type, target, status) and the HTTPS certificates Uptime Kuma tracks, which appear in the expiring-certificates view and the Certificate expiry pack. Network discovery finds Uptime Kuma on port 3001. See [docs/connectors/UPTIME_KUMA.md](docs/connectors/UPTIME_KUMA.md).
+
+* **compliance:** a related clause can target connector type `*` to match an entity of any kind from any other connector, joined on a built-in field. The new **Uptime coverage** pack uses it to flag monitors whose IP address no other connector reports, and flags NPM proxy hosts, Traefik routers and Caddy routes that no Uptime Kuma monitor watches.
+
 * **docs:** pre-render Lab Book diagrams as offline SVG, export PDF through the browser print dialog, and print a cover and linked contents. See [docs/DOC_EXPORT.md](docs/DOC_EXPORT.md).
 
 * **discovery:** scan several private or mesh ranges with a shared 1,024-address budget, include known hosts, and ask the network with mDNS/SSDP; results offer certificate monitoring and pfSense/OPNsense DNS Resolver add-ons. See [docs/NETWORK_DISCOVERY.md](docs/NETWORK_DISCOVERY.md).

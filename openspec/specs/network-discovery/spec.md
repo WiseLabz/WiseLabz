@@ -51,11 +51,15 @@ Every connection a scan makes SHALL be to an address inside the submitted range.
 - **THEN** the scan SHALL NOT connect to the redirect target and SHALL judge the product from the redirect response alone.
 
 ### Requirement: Discoverable products
-A scan SHALL look for these connector types on these ports and no others: Proxmox VE (8006), Proxmox Backup Server (8007), Home Assistant (8123), Portainer (9443), UniFi (8443), AdGuard Home (3000), Traefik (8080), Docker (2375), Caddy (2019), Nginx Proxy Manager (81), and pfSense, OPNsense, TrueNAS and Pi-hole (80 and 443). Connector types for hosted services, custom REST, DNS resolver and TLS probe SHALL never be reported.
+A scan SHALL look for these connector types on these ports and no others: Proxmox VE (8006), Proxmox Backup Server (8007), Home Assistant (8123), Portainer (9443), UniFi (8443), AdGuard Home (3000), Traefik (8080), Docker (2375), Caddy (2019), Nginx Proxy Manager (81), Uptime Kuma (3001), and pfSense, OPNsense, TrueNAS and Pi-hole (80 and 443). Connector types for hosted services, custom REST, DNS resolver and TLS probe SHALL never be reported.
 
 #### Scenario: Port outside the list
 - **WHEN** an address in the range listens only on port 22
 - **THEN** no connection SHALL be made to port 22 and the address SHALL NOT appear in the result.
+
+#### Scenario: Uptime Kuma
+- **WHEN** an address answers `GET /api/entry-page` on port 3001 with a JSON object whose `type` is `entryPage` and that has an `entryPage` field
+- **THEN** it SHALL be reported as an `uptimekuma` candidate with URL `http://<address>:3001`.
 
 ### Requirement: Product confirmation
 For each port that accepts a connection the scan SHALL send at most one unauthenticated HTTP or HTTPS request per connector type listed for that port and SHALL report a candidate only when the response identifies that product. TLS certificates SHALL NOT be required to be trusted. The scan SHALL NOT send credentials. An open port whose response does not identify a listed product SHALL NOT be reported as a candidate. Each candidate SHALL carry the connector type, address, port, and the connector URL to prefill.

@@ -686,6 +686,9 @@ export const ptBR: Catalog = {
     clauseJoinSourceField: 'Campo de origem',
     clauseJoinRelatedField: 'Campo relacionado',
     clauseSelectField: 'Selecionar campo',
+    clauseAnyConnector: 'Qualquer outro serviço',
+    clauseAnyKind: 'Qualquer tipo',
+    clauseAnyHint: 'Corresponde a uma entidade de qualquer tipo vinda de qualquer outro serviço conectado. As junções usam apenas campos nativos, e condições não estão disponíveis.',
     clauseMaxReached: 'Máximo de 5 cláusulas de entidade relacionada permitido',
   },
   settings: {

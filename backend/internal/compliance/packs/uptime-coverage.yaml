@@ -1,0 +1,54 @@
+id: uptime-coverage
+name: Uptime coverage
+description: Finds published services that no Uptime Kuma monitor watches, and Uptime Kuma monitors whose IP target no other connector knows. Host names are compared case-insensitively on each entity's primary host name only, so a monitor on an alias domain does not count.
+rules:
+  - name: NPM proxy host has no Uptime Kuma monitor
+    connectorType: npm
+    entityKind: proxy_host
+    severity: info
+    title: Proxy host is not monitored by Uptime Kuma
+    conditions:
+      - {attribute: enabled, op: eq, value: true}
+    related:
+      - mode: requires
+        connectorType: uptimekuma
+        entityKind: monitor
+        join: {sourceField: hostname, relatedField: hostname}
+  - name: Traefik router has no Uptime Kuma monitor
+    connectorType: traefik
+    entityKind: router
+    severity: info
+    title: Router is not monitored by Uptime Kuma
+    conditions:
+      - {attribute: status, op: eq, value: enabled}
+      - {attribute: provider, op: neq, value: internal}
+      - {attribute: rule, op: contains, value: "Host("}
+    related:
+      - mode: requires
+        connectorType: uptimekuma
+        entityKind: monitor
+        join: {sourceField: hostname, relatedField: hostname}
+  - name: Caddy route has no Uptime Kuma monitor
+    connectorType: caddy
+    entityKind: http_route
+    severity: info
+    title: Route is not monitored by Uptime Kuma
+    conditions:
+      - {attribute: hosts, op: exists, value: true}
+    related:
+      - mode: requires
+        connectorType: uptimekuma
+        entityKind: monitor
+        join: {sourceField: hostname, relatedField: hostname}
+  - name: Uptime Kuma monitor targets an unknown IP address
+    connectorType: uptimekuma
+    entityKind: monitor
+    severity: warning
+    title: Monitor targets an IP address no other connector reports
+    conditions:
+      - {attribute: target_is_ip, op: eq, value: true}
+    related:
+      - mode: requires
+        connectorType: "*"
+        entityKind: "*"
+        join: {sourceField: ip, relatedField: ip}

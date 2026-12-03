@@ -389,11 +389,11 @@ func (h *Handler) Test(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		// For each distinct related connector type, load snapshots from all connectors of that type
-		relatedTypes := make(map[string]bool)
-		for _, clause := range rule.Related {
-			relatedTypes[clause.ConnectorType] = true
+		available := make([]string, 0, len(connectors))
+		for _, c := range connectors {
+			available = append(available, c.Type)
 		}
-		for relType := range relatedTypes {
+		for _, relType := range compliance.RelatedTypes(rule, available) {
 			for _, c := range connectors {
 				if c.Type != relType {
 					continue

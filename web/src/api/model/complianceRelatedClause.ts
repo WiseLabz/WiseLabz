@@ -12,7 +12,9 @@ import type { ComplianceRelatedClauseMode } from './complianceRelatedClauseMode'
 
 export interface ComplianceRelatedClause {
   mode: ComplianceRelatedClauseMode;
+  /** Connector type to join against, or '*' for any connector type other than the rule's own. A '*' clause takes entityKind '*', has no conditions, and joins only on a typed field (external_id, name, ip, hostname, mac) as its relatedField. */
   connectorType: string;
+  /** Entity kind to join against; '*' when connectorType is '*'. */
   entityKind: string;
   join: ComplianceJoin;
   conditions?: ComplianceCondition[];
