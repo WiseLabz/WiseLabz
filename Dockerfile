@@ -6,7 +6,7 @@
 # The builder stages run on the build host's platform ($BUILDPLATFORM) and
 # cross-compile for the target, so multi-arch builds need no QEMU emulation.
 # The SPA output is architecture-independent, so it is built once and shared.
-FROM --platform=$BUILDPLATFORM oven/bun:1-alpine@sha256:da816670775f4c2b4e990b6b1847cf5540dcdc721a42033dd331ce7a88ba6a3b AS frontend
+FROM --platform=$BUILDPLATFORM oven/bun:1-alpine@sha256:7e147893b5d516a55e86dddb9e2613c9ff255533f43d88ae870f5fc86e897645 AS frontend
 WORKDIR /repo/web
 
 # Install deps first, isolated from source changes, so `bun install` is cached.
@@ -23,7 +23,7 @@ RUN bun run build
 # =============================================================================
 # Stage 2/5: gomod — Go toolchain with the module cache filled
 # =============================================================================
-FROM --platform=$BUILDPLATFORM golang:1.27-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS gomod
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS gomod
 
 # git is required for `go build`'s automatic VCS stamping (debug.ReadBuildInfo,
 # included in the operator diagnostics bundle) — the alpine golang image ships without it.
